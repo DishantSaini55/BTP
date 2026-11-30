@@ -1,0 +1,62 @@
+\section{Ablation Study}\label{sec:ablation}
+The proposed model has three separable ingredients: the scene information itself, the SAGE admission gate, and SATIE encoder self-attention sharing; ROUTE (adaptive context-memory fusion) is the alternative way of using the scene information. The component inventory and planned contrasts below preserve the original design. Completed evidence is added after the design: the original GP6 experiments are reported under their own protocol, while subsequent annotation-only AO results remain a separate study. A planned comparison is not treated as completed merely because a related intervention exists.
+
+\subsection{Component Inventory}
+\begin{table*}[t]
+\centering
+\caption{Components of the proposed model, the question each ablation answers, and the comparison used.}
+\label{tab:inventory}
+\footnotesize
+\begin{tabular}{p{3.6cm}p{5.6cm}p{6.6cm}}
+\toprule
+Component & Question & Comparison\\
+\midrule
+Gated scene-context token & Does native scene and occlusion information help? & MTN vs.\ \CAMTN\\
+Context fields & Which of the six cues matter? & \CAMTN vs.\ \CAMTN without one field\\
+SAGE admission gate & Is per-sample admission better than always adding the token? & Learned gate vs.\ always open vs.\ always closed, with admission rate and error on admitted vs.\ rejected samples\\
+Gate relaxation & Does the discrete decision matter? & Hard Gumbel-softmax vs.\ sigmoid gate\\
+Sharing scope & Which sub-modules can be tied safely? & None / decoder source-attention variants / encoder self-attention / encoder and decoder\\
+SATIE (encoder self-attention sharing) & Does tying encoder self-attention help? & \CAMTN vs.\ \CAMTNS, plus controls\\
+ROUTE (adaptive context-memory fusion) & Is richer fusion better than a single token? & \CAMTN vs.\ \DFMTN\\
+Interaction & Do sharing and fusion combine? & $2{\times}2$ factorial design\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Design of the Ablations}
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+\item \textbf{Baseline in the same protocol.} Train MTN (133,700 parameters) with ten seeds to place MTN, \CAMTN and \CAMTNS on a common footing and to test the context effect statistically, together with constant-position and constant-velocity extrapolation as reference predictors.
+\item \textbf{Leave-one-out context fields.} Remove each of the six cues in turn (and all static labels together) to rank their contribution, e.g.\ whether occlusion alone explains most of any gain.
+\item \textbf{Gate ablation.} Compare the learned gate with an always-open and an always-closed gate, and report the fraction of test samples admitted and the error on admitted versus rejected samples. Because a model trained with the learned gate is not trained for the always-closed condition, the always-closed variant should also be trained separately.
+\item \textbf{Gate relaxation.} Compare the hard straight-through Gumbel-softmax gate with a soft sigmoid gate.
+\item \textbf{Sharing scope and granularity.} Compare sharing none, the decoder source-attention projections (three variants), the encoder self-attention (SATIE) and the whole encoder and decoder; share the projections in subsets (e.g.\ only $Q,K$) or across two of the three layers; and add two controls, independent weights with a shared initialisation and a narrower unshared model with 130,694 parameters, to separate the regularising effect of tying from simple parameter reduction. Sharing decoder self-attention is impossible because the decoder has no self-attention.
+\item \textbf{Factorial design.} Cross the context integration (gated token or adaptive fusion) with encoder self-attention sharing to estimate both main effects and their interaction.
+\item \textbf{Stratified error analysis.} Report errors by occlusion state, signalised versus unsignalised scenes, intersection type and ego speed, as in the benchmark analysis of~\citep{iddped2025}.
+\item \textbf{Full benchmark.} Repeat the main comparison on the official 70/30 split with RAFT optical flow and GPU training, so that the results become comparable with the published numbers in Table~\ref{tab:prior}.
+\end{enumerate}
+Inference uses seed-level paired tests with Holm correction for pre-stated hypotheses (the gated token versus MTN; SATIE versus the unshared model), and all other comparisons are reported as exploratory.
+
+\subsection{Completed Component Evidence and Outstanding Ablations}
+The original full-input experiment tested the selected SAGE+MASC+SATIE configuration, its no-SATIE counterpart, two ROUTE variants, and MTN under the same 10-seed GP6 split (Sec.~\ref{sec:results}). The confirmatory contrasts did not establish a PACE-Net gain over MTN or a reliable SATIE effect. The ROUTE configurations were exploratory and also did not improve the MTN mean. Their numerical results and intervals are reported with the original experiment rather than pooled with the annotation-only phases.
+
+\paragraph{SAGE interventions and gate behavior.} Post-hoc open, closed, soft-gate, and context-only interventions were evaluated on the existing selected-PACE and no-SATIE checkpoints. These are interventions on trained checkpoints, not independently optimized replacement models. Table~\ref{tab:gateinterventions} reports the selected-PACE results. Its always-open condition had lower mean error than the learned checkpoint output, while the learned gate had lower error in none of the ten paired seeds. Across the ten selected-PACE checkpoints, the gate collapsed to an always-open or always-closed decision within each run. The no-SATIE gate varied partially across samples in two of ten runs; the remaining runs collapsed. Therefore these runs do not support a claim that sample-wise learned admission improves accuracy.
+
+\begin{table}[t]\centering\scriptsize
+\caption{Post-hoc SAGE interventions on frozen original full-input checkpoints, GP6 test MSE in px$^2$ (mean $\pm$ sample SD over 10 seeds). These are not separately trained gate variants.}
+\label{tab:gateinterventions}
+\begin{tabular}{lrr}\toprule Intervention & PACE-Net & PACE-Net without SATIE\\\midrule
+Learned gate & $4221.713\pm2406.945$ & $4200.780\pm2124.625$\\
+Always open & $4063.461\pm2500.376$ & $4131.879\pm2155.014$\\
+Always closed & $5597.617\pm3117.639$ & $5008.712\pm2319.472$\\
+Soft sigmoid & $4160.577\pm2526.229$ & $4196.839\pm2216.368$\\
+Context only & $4151.919\pm2443.368$ & $4156.161\pm2145.286$\\\bottomrule
+\end{tabular}
+\end{table}
+
+For the planned selected-model learned-gate versus always-open contrast, the paired mean difference was $+158.252$ px$^2$ (learned minus open), with 95\% interval $[-84.770,401.274]$, $p=0.175$, and the learned gate had lower error in 0/10 seeds. The analogous no-SATIE post-hoc difference was $+68.901$ px$^2$ with interval $[-29.335,167.137]$ and $p=0.147$. These post-hoc contrasts are descriptive and do not replace an independently trained, pre-registered gate-ablation study.
+
+\paragraph{Gradient diagnostics and differentiable SAGE.} The original hard admission mask blocks gradient flow through its discrete decision, and an all-closed batch can leave gate/context gradients absent. Phase 1 documented that failure mode and verified nonzero gradients on mixed-open batches. In the later differentiable SAGE validation experiment, the original operating point ($p=0.002450$) had a small but nonzero gate gradient norm ($7.55\times10^{-6}$) and context gradient norm ($1.071\times10^{-3}$); all gate parameter tensors had nonzero gradients. At an extreme saturated setting ($p\approx3.78\times10^{-44}$), gradients were zero. The differentiable-gate validation screen was conducted on one GP6 validation video (43 windows), not the held-out test: soft SAGE produced MSE 3,106.42 and hard-thresholded SAGE 3,082.83, compared with the CV baseline 3,630.315. These are exploratory validation results and do not establish generalization or remove saturation risk.
+
+\paragraph{CV-residual prediction and multi-seed architecture screen.} Phase 3 changed the prediction anchor to constant velocity while retaining the output residual head. On the same 43-window GP6 validation video, the deterministic CV baseline obtained MSE 3,630.315, and the best screened soft differentiable-SAGE residual model obtained 3,106.42 (hard-thresholded inference 3,082.83); the single-seed screen was not a test evaluation. Phase 4 completed three-seed, six-configuration validation comparisons (18 runs) on the same split. The MSEs were: MTN+CV, 4,566.179; MTN-CV with SATIE, 3,256.154; always-open context without SATIE, 3,552.724; always-open context with SATIE, 3,819.907; hard SAGE+MASC+SATIE, 5,095.549; and differentiable SAGE context-only, 5,774.419. The CV baseline was 3,630.315. These small, one-video validation screens do not support a component-level accuracy claim and are not merged into the ten-seed GP6 test results.
+
+\paragraph{Status of the original ablation plan.} The main 10-seed ROUTE, SAGE+MASC, and SATIE configurations, post-hoc gate interventions, gradient diagnostics, differentiable-gate validation screen, CV-residual screen, and a three-seed architectural validation screen are complete. However, the complete factorial interaction study, six-field leave-one-out context analysis, independently retrained always-open and always-closed models, sharing-scope/QK-only controls, independent-weight shared-initialization control, matched-width unshared control, and stratified context-error analysis remain incomplete. The official 70/30 full-input benchmark with RAFT flow and GPU training is also incomplete. The annotation-only Phase 6B official test is not a substitute for that full-input benchmark. No result below is presented as completing these outstanding tests.

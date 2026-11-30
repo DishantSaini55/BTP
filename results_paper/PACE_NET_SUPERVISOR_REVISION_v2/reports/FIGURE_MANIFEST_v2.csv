@@ -1,0 +1,16 @@
+asset,editable_svg,paper_pdf,paper_png,source
+craft_explainability_summary,craft_explainability_summary.svg,craft_explainability_summary.pdf,craft_explainability_summary.png,vector-authored Matplotlib figure
+module_context_encoder,module_context_encoder.svg,module_context_encoder.pdf,module_context_encoder.png,vector-authored Matplotlib figure
+module_decoder_attention,module_decoder_attention.svg,module_decoder_attention.pdf,module_decoder_attention.png,vector-authored Matplotlib figure
+module_encoder_layer,module_encoder_layer.svg,module_encoder_layer.pdf,module_encoder_layer.png,vector-authored Matplotlib figure
+module_route_fusion,module_route_fusion.svg,module_route_fusion.pdf,module_route_fusion.png,vector-authored Matplotlib figure
+module_sage_masc,module_sage_masc.svg,module_sage_masc.pdf,module_sage_masc.png,vector-authored Matplotlib figure
+module_satie,module_satie.svg,module_satie.pdf,module_satie.png,vector-authored Matplotlib figure
+pace_overall_architecture,pace_overall_architecture.svg,pace_overall_architecture.pdf,pace_overall_architecture.png,vector-authored Matplotlib figure
+phase6b_per_video_mse,phase6b_per_video_mse.svg,phase6b_per_video_mse.pdf,phase6b_per_video_mse.png,vector-authored Matplotlib figure
+qualitative_e1_4panels,qualitative_e1_4panels.svg,qualitative_e1_4panels.pdf,qualitative_e1_4panels.png,vector-authored Matplotlib figure
+results_e1_metrics,results_e1_metrics.svg,results_e1_metrics.pdf,results_e1_metrics.png,vector-authored Matplotlib figure
+qualitative_frame_panel_1,embedded in qualitative_e1_4panels.svg,qualitative_e1_4panels.pdf,dataset_frames/qual_gp6_panel_1.png,D:\IDD-PeD-Evaluation\videos\gopro\gp_set_0006\gp_set_0006_vid_0003.MP4 · frame 1429 · gp_set_0006/gp_set_0006_vid_0003/gp_6933/01415/01474 · frozen E1 seed 20260928
+qualitative_frame_panel_2,embedded in qualitative_e1_4panels.svg,qualitative_e1_4panels.pdf,dataset_frames/qual_gp6_panel_2.png,D:\IDD-PeD-Evaluation\videos\gopro\gp_set_0006\gp_set_0006_vid_0003.MP4 · frame 2689 · gp_set_0006/gp_set_0006_vid_0003/gp_6966/02675/02734 · frozen E1 seed 20260928
+qualitative_frame_panel_3,embedded in qualitative_e1_4panels.svg,qualitative_e1_4panels.pdf,dataset_frames/qual_gp6_panel_3.png,D:\IDD-PeD-Evaluation\videos\gopro\gp_set_0006\gp_set_0006_vid_0003.MP4 · frame 2464 · gp_set_0006/gp_set_0006_vid_0003/gp_6959/02450/02509 · frozen E1 seed 20260928
+qualitative_frame_panel_4,embedded in qualitative_e1_4panels.svg,qualitative_e1_4panels.pdf,dataset_frames/qual_gp6_panel_4.png,D:\IDD-PeD-Evaluation\videos\gopro\gp_set_0006\gp_set_0006_vid_0003.MP4 · frame 1219 · gp_set_0006/gp_set_0006_vid_0003/gp_6933/01205/01264 · frozen E1 seed 20260928

@@ -1,0 +1,102 @@
+\subsection{Extended annotation-only investigation (Phases 5--6)}\label{ssec:aoextension}
+The limitations of the original single-video, full-input GP6 evaluation motivated a separately governed annotation-only study. The purpose was to test a broader set of videos using only observed box histories, because verified multi-video availability of raw video, optical flow, ego speed and context labels was insufficient for a fair full-input extension. This change of evidence source creates a distinct reduced-input comparison; it does not constitute a later PACE-Net configuration.
+
+\paragraph{Phase 5 development screen.} The frozen annotation-only split used 988 training windows from four videos (GP1-0001, GP2-0001, GP4-0001, GP6-0002) and 432 validation windows from two GP7 videos. Windows contain 15 observed and 45 future boxes with stride 30; normalization uses unique train-role frames only. The one-seed Phase 5 pilot found AO-2 at 3,432.318 px$^2$ and AO-3 at 3,454.714 px$^2$, compared with CV at 3,531.505; AO-1 and AO-CP were substantially worse. These values are exploratory development results, not official-test estimates. No raw videos or optical flow were used. AO-4 scene context was skipped because label completeness and prediction-time availability were not verified across the selected split.
+
+\begin{table}[t]\centering\scriptsize
+\caption{Phase 5 one-seed annotation-only validation results, raw-pixel MSE (px$^2$). The two GP7 videos form a development split, not the official test.}
+\label{tab:phase5pilot}
+\begin{tabular}{lrr}\toprule Model & Params & MSE\\\midrule
+AO-0 (CV) & 0 & 3531.505\\
+AO-1 & 76804 & 7822.443\\
+AO-2 & 76804 & 3432.318\\
+AO-3 & 68356 & 3454.714\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Phase 6A confirmation.} Twenty planned result records were completed across five neural seeds and two deterministic fits. Table~\ref{tab:phase6a} summarizes the GP7 development validation. AO-2 was the lowest-mean neural candidate; AO-3 reduced the unique parameter count by 11.0\% but was 3.741 px$^2$ higher on mean MSE. The paired AO-3-minus-AO-2 95\% seed interval was [--40.004, 47.486], so these data do not establish an accuracy difference. AO-RIDGE's alpha was selected on the same fixed GP7 validation split, so its one-fit result is reported separately and should be read as validation-selected.
+
+\begin{table*}[t]\centering\scriptsize
+\caption{Phase 6A results on the two fixed GP7 development videos. Neural entries are mean $\pm$ sample SD across five seeds; deterministic baselines have one fit. C-MSE/CF-MSE use the coordinate-averaged convention described in Sec.~\ref{sec:method}.}
+\label{tab:phase6a}
+\begin{tabular}{lrrrrrrr}\toprule
+Model & Runs & Params & MSE & C-MSE & CF-MSE & Macro-video & Macro-track MSE\\\midrule
+AO-0 (CV) & 5 & 0 & 3531.505 & 2889.519 & 14435.050 & 3524.452 & 4631.888\\
+AO-1 & 5 & 76804 & $6254.644\pm883.164$ & 5766.406 & 20672.416 & 6128.876 & 6441.238\\
+AO-2 & 5 & 76804 & $3349.963\pm147.919$ & 2651.030 & 12981.059 & 3318.745 & 3904.627\\
+AO-3 & 5 & 68356 & $3353.704\pm135.339$ & 2650.193 & 13009.314 & 3323.057 & 3909.406\\
+AO-CP & 1 & 0 & 10233.668 & 9638.782 & 35470.747 & 10251.269 & 13847.624\\
+AO-RIDGE & 1 & 11700 & 3129.163 & 2767.625 & 13508.873 & 3086.894 & 3503.891\\\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Phase 6B official-test protocol.} After the Phase 6A confirmation, the annotation-only models and checkpoints were frozen and evaluated on the official held-out annotations. The test comprises 2,615 shared windows from GP3, GP5, GP8 and GP9, 13 videos and 861 complete $(video,track)$ clusters. It contains 15 observed and 45 predicted raw-pixel $xyxy$ boxes. No model was trained or tuned on test results. Table~\ref{tab:phase6b} reports the canonical corrected v2 predictions and v3 summaries. AO-RIDGE is the strongest observed predictor in this separate annotation-only comparison; AO-2 and AO-3 are within one percent of CV, with seed-level intervals that include zero.
+
+\begin{table*}[t]\centering\scriptsize
+\caption{Canonical Phase 6B official-test comparison. C-MSE and CF-MSE use the Phase 6B squared-Euclidean-centre convention; MSE, C-MSE and CF-MSE are in px$^2$. Neural MSE is mean $\pm$ sample SD over five seeds. Percent change is relative to AO-0 CV; negative values indicate improvement.}
+\label{tab:phase6b}
+\begin{tabular}{lrrrrrr}\toprule
+Model & Runs & Params & MSE & C-MSE & CF-MSE & Change vs CV\\\midrule
+AO-0 (CV) & 1 & 0 & 3997.237 & 6031.335 & 27599.699 & --\\
+AO-1 & 5 & 76804 & $8516.523\pm1145.123$ & 16072.016 & 57260.427 & +113.060\%\\
+AO-2 & 5 & 76804 & $3975.058\pm82.442$ & 5907.203 & 25938.171 & -0.555\%\\
+AO-3 & 5 & 68356 & $3962.073\pm82.551$ & 5877.412 & 25924.384 & -0.880\%\\
+AO-RIDGE & 1 & 11700 & 2889.718 & 5244.799 & 24276.293 & -27.707\%\\
+AO-CP (constant position) & 1 & 0 & 11558.828 & 21746.627 & 80514.547 & +189.158\%\\\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Individual neural seed results.} The five seed realizations shared the same official-test windows and differ only in neural training randomness. All 15 observed MSE values are listed in Table~\ref{tab:phase6bseeds}; the per-seed C-MSE, CF-MSE and horizon errors remain available in the supporting CSV. Seed variation measures repeated fits on this test membership, not independent test datasets.
+
+\begin{table*}[t]\centering\small
+\caption{Phase 6B neural MSE by seed (px$^2$), evaluated on identical test windows.}
+\label{tab:phase6bseeds}
+\begin{tabular}{rrrr}\toprule Seed & AO-1 & AO-2 & AO-3\\\midrule
+20260928 & 10385.226 & 3992.012 & 3972.971\\
+20260929 & 8501.335 & 3989.174 & 3954.972\\
+20260930 & 7555.998 & 4005.926 & 3962.000\\
+20260931 & 7605.475 & 4053.244 & 4076.577\\
+20260932 & 8534.582 & 3834.936 & 3843.842\\\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Paired uncertainty and macro results.} Five-seed paired $t$ intervals were AO-2$-$AO-0 $-22.179$ [$-124.544,80.186$], AO-3$-$AO-0 $-35.165$ [$-137.666,67.336$], and AO-3$-$AO-2 $-12.986$ [$-48.337,22.366$]. Each includes zero. AO-2$-$AO-1 was $-4541.465$ [$-5986.323,-3096.606$]. Ridge is a single deterministic fit: ridge$-$CV is a deterministic difference of $-1107.519$; ridge$-$AO-2 and ridge$-$AO-3 differences of $-1085.340$ and $-1072.354$ have descriptive intervals across the neural seeds, not two-model paired training uncertainty. A separate 10,000-replicate track-cluster bootstrap is conditional on the 861 observed test clusters. Its AO-3$-$AO-2 interval [--16.097, --2.739] excludes zero, unlike the seed interval; these quantify different uncertainty sources and are not collapsed into a single population claim.
+
+\begin{table}[t]\centering\scriptsize
+\caption{Phase 6B macro MSE averages in px$^2$, giving equal weight to each video or track after within-unit averaging.}
+\label{tab:phase6bmacro}
+\begin{tabular}{lrr}\toprule Model & Macro-video & Macro-track\\\midrule
+AO-0 (CV) & 3785.372 & 4975.977\\
+AO-1 & 8414.608 & 9553.045\\
+AO-2 & 3761.633 & 4540.468\\
+AO-3 & 3744.505 & 4530.801\\
+AO-RIDGE & 2747.340 & 3690.355\\
+AO-CP & 11265.549 & 15835.702\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=.96\textwidth]{figures/phase6b_per_video_mse.png}
+\caption{Phase 6B per-video MSE averaged over available runs for 13 official-test videos. Labels map to the IDs in the supporting-data key. Neural values average five seeds; the plot is descriptive of this fixed set of videos.}
+\label{fig:phase6bvideos}
+\end{figure*}
+
+\begin{table}[t]\centering\scriptsize
+\caption{Phase 6B 10,000-replicate complete-track-cluster bootstrap intervals, first model minus second, conditional on the 861 observed clusters.}
+\label{tab:phase6bboot}
+\begin{tabular}{lr}\toprule Comparison & 95\% interval\\\midrule
+AO-2 $-$ AO-1 & [$-5820.981,-4287.765$]\\
+AO-2 $-$ AO-0 & [$-515.327,-282.596$]\\
+AO-3 $-$ AO-0 & [$-506.376,-279.113$]\\
+AO-3 $-$ AO-2 & [$-16.097,-2.739$]\\
+AO-RIDGE $-$ AO-0 & [$-1530.668,-1082.711$]\\
+AO-RIDGE $-$ AO-2 & [$-1210.421,-632.147$]\\
+AO-RIDGE $-$ AO-3 & [$-1206.444,-636.446$]\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Computational efficiency and scope.} The matched CPU benchmark measured AO-2 latency of 99.049 ms (batch 1) and 114.574 ms (batch 8), and AO-3 latency of 49.395 and 102.235 ms under four threads. This is a single-machine benchmark; official-test end-to-end wall time was not separately recorded. The official-test summary contains errors and identifiers, but not observed, target and predicted coordinates, so official-test qualitative trajectory overlays cannot be reconstructed from it.
+
+\paragraph{Ridge coordinate correction.} Version 1 added a ridge residual expressed in normalized coordinates to a CV forecast still expressed in raw pixels. This mixed-coordinate prediction caused the v1 ridge error. The corrected evaluator forms CV in normalized coordinates, adds the frozen normalized residual there, and applies the train-only inverse normalization once. Only deterministic AO-RIDGE seed 20260928 changed, from 3,986.643 to 2,889.718 px$^2$ MSE; membership, annotation hashes, order, neural predictions, checkpoint hashes and $\alpha=100$ were unchanged. This restores the frozen Phase 6B protocol and is an implementation correction, not test-driven tuning. The original v1 outputs remain in the historical directory and are superseded by versioned corrected outputs.
+
+\paragraph{Published SOTA remains a separate reference.} Table~\ref{tab:prior} is retained unchanged. Its PIETraj, MTN, BiTraP and SGNet numbers come from the published official IDD-PeD benchmark, with RAFT flow, the official 70/30 split and, for BiTraP/SGNet, best-of-20 sampling. Phase 6B instead uses annotation-only inputs and deterministic one-hypothesis forecasts, a different test subset and a separately explicit metric implementation. Consequently AO-RIDGE's numerically lower value is only the best observed model within the matched Phase 6B family; it is not a state-of-the-art comparison against those published scores.

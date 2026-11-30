@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0.2" class="in-text">
+  <info><title>PACE-Net Numeric References</title><id>http://example.org/styles/pace-net-numeric</id><updated>2026-11-29T00:00:00+00:00</updated></info>
+  <macro name="author">
+    <names variable="author">
+      <name name-as-sort-order="all" sort-separator=", " initialize-with=". " delimiter=", " delimiter-precedes-last="always"/>
+      <et-al font-style="italic"/>
+      <substitute><names variable="editor"/><text variable="title"/></substitute>
+    </names>
+  </macro>
+  <macro name="year"><date variable="issued"><date-part name="year"/></date></macro>
+  <citation collapse="citation-number">
+    <sort><key variable="citation-number"/></sort>
+    <layout prefix="[" suffix="]" delimiter=", "><text variable="citation-number"/></layout>
+  </citation>
+  <bibliography et-al-min="7" et-al-use-first="6" second-field-align="flush">
+    <sort><key variable="citation-number"/></sort>
+    <layout suffix=".">
+      <text variable="citation-number" prefix="[" suffix="] "/>
+      <text macro="author" suffix=". "/>
+      <text variable="title" quotes="true" suffix=". "/>
+      <text variable="container-title" suffix=". "/>
+      <text variable="volume" prefix="vol. " suffix=" "/>
+      <text variable="issue" prefix="no. " suffix=" "/>
+      <text variable="page" prefix="pp. " suffix=". "/>
+      <text macro="year" prefix=" "/>
+      <text variable="publisher" prefix=". "/>
+      <text variable="DOI" prefix=" doi:"/>
+      <text variable="URL" prefix=" "/>
+    </layout>
+  </bibliography>
+</style>

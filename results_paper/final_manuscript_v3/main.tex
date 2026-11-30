@@ -1,0 +1,41 @@
+﻿% Visual and structural revision of the supplied two-column draft.
+% Scientific content reflects the completed AO/Ridge Phase 6B study.
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[expansion=false]{microtype}
+\usepackage{booktabs,array,tabularx,xcolor,amsmath,amssymb,graphicx,caption,float,enumitem,multirow,titlesec}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\captionsetup{font=footnotesize,labelfont=bf,labelsep=period,skip=3pt}
+\setlength{\bibsep}{0pt}\setlength{\itemsep}{0pt}\renewcommand{\bibfont}{\scriptsize}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\thesection.\Alph{subsection}}
+\titleformat{\section}{\centering\normalfont\small\scshape}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalfont\small\itshape}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{10pt}{5pt}\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlength{\parskip}{0pt}\setlength{\parindent}{1em}
+\usepackage{xspace}
+\newcommand{\AO}{AO\xspace}\newcommand{\CV}{CV\xspace}
+\DeclareMathOperator{\MSE}{MSE}\DeclareMathOperator{\CMSE}{C\text{-}MSE}
+\title{\vspace{-0.6em}\Large\bfseries Physics-Anchored Pedestrian Trajectory Prediction in Unstructured Traffic: A Comparative Study on IDD-PeD}
+\author{\small Author names to be added\\[-2pt]\footnotesize Affiliation to be added}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+\noindent\textit{Abstract}---Pedestrian trajectory prediction from a moving vehicle remains difficult in unstructured traffic, where motion is irregular and visual context may be incomplete. This study evaluates annotation-only forecasting on IDD-PeD using a frozen 15-frame observation and 45-frame prediction protocol. Six model identities share the same official-test windows: constant position, constant velocity (CV), three CV- or position-anchored transformer variants, and a ridge residual regressor. The test comprises 2,615 windows from 13 videos and 861 video--track clusters. The validation-selected ridge model obtains the lowest pooled mean-squared error (2,889.718 px$^2$), a 27.707\% reduction relative to CV (3,997.237 px$^2$). The neural models AO-2 and AO-3 score 3,975.058 $\pm$ 82.442 and 3,962.073 $\pm$ 82.551 px$^2$ across five seeds; their paired seed intervals versus CV include zero. AO-3 shares encoder self-attention parameters and uses 11.0\% fewer parameters than AO-2, without a conclusive seed-level accuracy advantage. A development-only CRAFT-inspired temporal analysis yields numerically stable rank-4 factors but limited branch influence and one failed deletion-fidelity screen. Results support a carefully scoped comparison of simple baselines and compact transformers rather than a claim of general state-of-the-art performance.
+\par\smallskip\noindent\textit{Index Terms}---Pedestrian trajectory prediction, unstructured traffic, IDD-PeD, constant velocity, ridge regression, transformer, parameter sharing, explainability.
+\end{abstract}
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/proposed_methodology}
+\input{sections/experimental_results}
+\input{sections/ablation_study}
+\input{sections/limitations_and_next_steps}
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
+

@@ -1,0 +1,35 @@
+﻿\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[expansion=false]{microtype}
+\usepackage{booktabs,array,tabularx,xcolor,amsmath,amssymb,graphicx,caption,float,enumitem,multirow,titlesec}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\captionsetup{font=footnotesize,labelfont=bf,labelsep=period,skip=3pt}
+\setlength{\bibsep}{0pt}\setlength{\itemsep}{0pt}\renewcommand{\bibfont}{\scriptsize}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\thesection.\Alph{subsection}}
+\titleformat{\section}{\centering\normalfont\small\scshape}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalfont\small\itshape}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{10pt}{5pt}\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlength{\parskip}{0pt}\setlength{\parindent}{1em}
+\title{\vspace{-0.6em}\Large\bfseries Physics-Anchored Pedestrian Trajectory Prediction in Unstructured Traffic: A Comparative Study of Classical and Transformer-Based Models}
+\author{\small Author names to be added\\[-2pt]\footnotesize Affiliation to be added}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+\noindent\textit{Abstract}---We compare annotation-only pedestrian box forecasting methods on IDD-PeD under a frozen 15-frame observation and 45-frame prediction protocol. The official test contains 2,615 windows from 13 videos and 861 video--track clusters. Constant velocity (CV), constant position, a validation-selected ridge residual regressor, and three transformer variants share identical test windows and raw-pixel metrics. Ridge achieves the lowest pooled MSE (2,889.718 px$^2$), 27.707\% below CV (3,997.237 px$^2$). The primary neural accuracy candidate AO-2 (3,975.058 $\pm$ 82.442) and compact AO-3 (3,962.073 $\pm$ 82.551) improve mean error by less than one percent; their seed-paired intervals against CV include zero. AO-3 ties encoder self-attention across three layers and reduces trainable parameters by 11.0\% relative to AO-2, without a seed-level conclusive accuracy advantage. A bounded development-only CRAFT-inspired temporal analysis has stable rank-4 factors but limited branch influence and one failed deletion-fidelity screen. These findings emphasize protocol-matched classical baselines and cautious interpretation of compact neural variants.
+\par\smallskip\noindent\textit{Index Terms}---Pedestrian trajectory prediction, IDD-PeD, constant velocity, ridge regression, transformer, parameter sharing, temporal concepts.
+\end{abstract}
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/proposed_methodology}
+\input{sections/experimental_results}
+\input{sections/ablation_study}
+\input{sections/limitations_and_next_steps}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
+

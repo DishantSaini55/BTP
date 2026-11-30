@@ -1,0 +1,20 @@
+﻿\section{Related Work}\label{sec:related}
+Pedestrian forecasting includes egocentric driving datasets such as PIE and IDD-PeD, as well as fixed-camera multi-agent benchmarks. PIE introduced trajectory and intention annotations for driving scenes \citep{rasouli2019pie}; IDD-PeD targets unstructured traffic and reports pedestrian trajectories alongside richer behavioural and vehicle context \citep{bokkasam2025iddped}. The IDD-PeD paper and released baselines are the closest benchmark context for this work.
+
+Multimodal Transformer Networks (MTN) use richer motion inputs, including boxes, ego speed and optical flow, and are therefore not directly matched to our annotation-only inputs \citep{yin2021mtn}. BiTraP uses goal-conditioned multimodal trajectory prediction, while SGNet estimates stepwise goals \citep{yao2021bitrap,wang2022sgnet}. Social LSTM and Social GAN model interactions in pedestrian scenes; Trajectron++, PECNet and AgentFormer address heterogeneous, goal-conditioned or multi-agent settings \citep{alahi2016sociallstm,gupta2018socialgan,salzmann2020trajectron,lee2020pecnet,yuan2021agentformer}. Their published ADE/FDE and best-of-$K$ results are not numerically ranked with pixel-coordinate box MSE here.
+
+CRAFT factorizes nonnegative intermediate image activations recursively and uses Sobol sensitivity for concept importance \citep{fel2023craft}. Our analysis adapts selected numerical procedures to temporal FFN activations and trajectory regression; it does not reproduce CRAFT's image attribution maps or full evaluation. HIVE evaluates human interpretability through behavioural tasks such as distinction and agreement \citep{kim2022hive}. We prepared a prospective protocol only; no human study was conducted.
+
+\begin{table*}[t]\centering\scriptsize
+\caption{Published benchmark-relevant methods and protocol compatibility. The table is contextual; external scores are not mixed with direct results.}\begin{tabularx}{\textwidth}{p{2.7cm}p{3.1cm}X X}
+\toprule Method & Published setting & Input/output distinction & Comparability to this study \\
+\midrule
+MTN & PIE/JAAD and IDD-PeD baselines & Transformer; may use ego speed and optical flow & Benchmark-relevant, but richer inputs and protocol differ \\
+BiTraP & First-person and bird's-eye-view settings & Goal-conditioned multimodal futures & Stochastic candidate scoring and coordinate protocol differ \\
+SGNet & First-person and bird's-eye-view settings & Stepwise goal-driven trajectories & Split, output and evaluation pipeline are not aligned \\
+Social LSTM / Social GAN & ETH/UCY and related scenes & Multi-agent 2-D pedestrian centres & Different camera setting, representation and displacement metrics \\
+Trajectron++ / PECNet / AgentFormer & General trajectory forecasting & Maps, agents, goals or multimodal samples & Context and best-of-$K$/ADE/FDE conventions differ \\
+\bottomrule\end{tabularx}\label{tab:published_context}
+\end{table*}
+
+Only the six frozen in-house models are valid numerical competitors here. No state-of-the-art rank claim is made.

@@ -1,0 +1,623 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="541.921187pt" height="226.8pt" viewBox="0 0 541.921187 226.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-29T19:47:12.594299</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.1, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 226.8 
+L 541.921187 226.8 
+L 541.921187 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 14.04 62.602759 
+L 50.76 62.602759 
+Q 55.08 62.602759 55.08 57.984828 
+L 55.08 37.204138 
+Q 55.08 32.586207 50.76 32.586207 
+L 14.04 32.586207 
+Q 9.72 32.586207 9.72 37.204138 
+L 9.72 57.984828 
+Q 9.72 62.602759 14.04 62.602759 
+z
+" clip-path="url(#pda21624e88)" style="fill: #f3f7fb; stroke: #3976a8; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 68.04 62.602759 
+L 135.36 62.602759 
+Q 139.68 62.602759 139.68 57.984828 
+L 139.68 37.204138 
+Q 139.68 32.586207 135.36 32.586207 
+L 68.04 32.586207 
+Q 63.72 32.586207 63.72 37.204138 
+L 63.72 57.984828 
+Q 63.72 62.602759 68.04 62.602759 
+z
+" clip-path="url(#pda21624e88)" style="fill: #eef4f8; stroke: #3d966e; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 153.36 62.602759 
+L 233.28 62.602759 
+Q 237.6 62.602759 237.6 57.984828 
+L 237.6 37.204138 
+Q 237.6 32.586207 233.28 32.586207 
+L 153.36 32.586207 
+Q 149.04 32.586207 149.04 37.204138 
+L 149.04 57.984828 
+Q 149.04 62.602759 153.36 62.602759 
+z
+" clip-path="url(#pda21624e88)" style="fill: #ffffff; stroke: #d7e1ea; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 251.64 62.602759 
+L 307.08 62.602759 
+Q 311.4 62.602759 311.4 57.984828 
+L 311.4 37.204138 
+Q 311.4 32.586207 307.08 32.586207 
+L 251.64 32.586207 
+Q 247.32 32.586207 247.32 37.204138 
+L 247.32 57.984828 
+Q 247.32 62.602759 251.64 62.602759 
+z
+" clip-path="url(#pda21624e88)" style="fill: #f8fafc; stroke: #d7e1ea; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 14.04 107.627586 
+L 50.76 107.627586 
+Q 55.08 107.627586 55.08 103.009655 
+L 55.08 82.228966 
+Q 55.08 77.611034 50.76 77.611034 
+L 14.04 77.611034 
+Q 9.72 77.611034 9.72 82.228966 
+L 9.72 103.009655 
+Q 9.72 107.627586 14.04 107.627586 
+z
+" clip-path="url(#pda21624e88)" style="fill: #f3f7fb; stroke: #3976a8; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 68.04 107.627586 
+L 135.36 107.627586 
+Q 139.68 107.627586 139.68 103.009655 
+L 139.68 82.228966 
+Q 139.68 77.611034 135.36 77.611034 
+L 68.04 77.611034 
+Q 63.72 77.611034 63.72 82.228966 
+L 63.72 103.009655 
+Q 63.72 107.627586 68.04 107.627586 
+z
+" clip-path="url(#pda21624e88)" style="fill: #eef4f8; stroke: #3d966e; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 153.36 107.627586 
+L 233.28 107.627586 
+Q 237.6 107.627586 237.6 103.009655 
+L 237.6 82.228966 
+Q 237.6 77.611034 233.28 77.611034 
+L 153.36 77.611034 
+Q 149.04 77.611034 149.04 82.228966 
+L 149.04 103.009655 
+Q 149.04 107.627586 153.36 107.627586 
+z
+" clip-path="url(#pda21624e88)" style="fill: #ffffff; stroke: #d7e1ea; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 251.64 107.627586 
+L 307.08 107.627586 
+Q 311.4 107.627586 311.4 103.009655 
+L 311.4 82.228966 
+Q 311.4 77.611034 307.08 77.611034 
+L 251.64 77.611034 
+Q 247.32 77.611034 247.32 82.228966 
+L 247.32 103.009655 
+Q 247.32 107.627586 251.64 107.627586 
+z
+" clip-path="url(#pda21624e88)" style="fill: #f8fafc; stroke: #d7e1ea; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 14.04 152.652414 
+L 50.76 152.652414 
+Q 55.08 152.652414 55.08 148.034483 
+L 55.08 127.253793 
+Q 55.08 122.635862 50.76 122.635862 
+L 14.04 122.635862 
+Q 9.72 122.635862 9.72 127.253793 
+L 9.72 148.034483 
+Q 9.72 152.652414 14.04 152.652414 
+z
+" clip-path="url(#pda21624e88)" style="fill: #f3f7fb; stroke: #3976a8; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 68.04 152.652414 
+L 135.36 152.652414 
+Q 139.68 152.652414 139.68 148.034483 
+L 139.68 127.253793 
+Q 139.68 122.635862 135.36 122.635862 
+L 68.04 122.635862 
+Q 63.72 122.635862 63.72 127.253793 
+L 63.72 148.034483 
+Q 63.72 152.652414 68.04 152.652414 
+z
+" clip-path="url(#pda21624e88)" style="fill: #eef4f8; stroke: #3d966e; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 153.36 152.652414 
+L 233.28 152.652414 
+Q 237.6 152.652414 237.6 148.034483 
+L 237.6 127.253793 
+Q 237.6 122.635862 233.28 122.635862 
+L 153.36 122.635862 
+Q 149.04 122.635862 149.04 127.253793 
+L 149.04 148.034483 
+Q 149.04 152.652414 153.36 152.652414 
+z
+" clip-path="url(#pda21624e88)" style="fill: #ffffff; stroke: #d7e1ea; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 251.64 152.652414 
+L 307.08 152.652414 
+Q 311.4 152.652414 311.4 148.034483 
+L 311.4 127.253793 
+Q 311.4 122.635862 307.08 122.635862 
+L 251.64 122.635862 
+Q 247.32 122.635862 247.32 127.253793 
+L 247.32 148.034483 
+Q 247.32 152.652414 251.64 152.652414 
+z
+" clip-path="url(#pda21624e88)" style="fill: #f8fafc; stroke: #d7e1ea; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 335.52 103.77931 
+L 429.84 103.77931 
+Q 434.16 103.77931 434.16 99.161379 
+L 434.16 44.515862 
+Q 434.16 39.897931 429.84 39.897931 
+L 335.52 39.897931 
+Q 331.2 39.897931 331.2 44.515862 
+L 331.2 99.161379 
+Q 331.2 103.77931 335.52 103.77931 
+z
+" clip-path="url(#pda21624e88)" style="fill: #f3f8f5; stroke: #3d966e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 9.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #18324b" x="10.8" y="14.114483" transform="rotate(-0 10.8 14.114483)">SATIE · selective encoder self-attention sharing</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 7.1px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="32.4" y="42.212659" transform="rotate(-0 32.4 42.212659)">Layer 1</text>
+   </g>
+   <g id="text_3">
+    <!-- $x^{(l)},m^{(l)}$ -->
+    <g style="fill: #5d7183" transform="translate(22.1975 57.635107)">
+     <text>
+      <tspan x="0" y="-0.808188" style="font-style: oblique; font-size: 5.5px; font-family: 'DejaVu Sans'; fill: #5d7183">x</tspan>
+      <tspan x="10.545535" y="-0.808188" style="font-style: oblique; font-size: 5.5px; font-family: 'DejaVu Sans'; fill: #5d7183">m</tspan>
+      <tspan x="3.501615" y="-3.079688" style="font-size: 3.85px; font-family: 'DejaVu Sans'; fill: #5d7183">(</tspan>
+      <tspan x="6.073294" y="-3.079688" style="font-size: 3.85px; font-family: 'DejaVu Sans'; fill: #5d7183">)</tspan>
+      <tspan x="16.158683" y="-3.079688" style="font-size: 3.85px; font-family: 'DejaVu Sans'; fill: #5d7183">(</tspan>
+      <tspan x="18.730363" y="-3.079688" style="font-size: 3.85px; font-family: 'DejaVu Sans'; fill: #5d7183">)</tspan>
+      <tspan x="5.003641" y="-3.079688" style="font-style: oblique; font-size: 3.85px; font-family: 'DejaVu Sans'; fill: #5d7183">l</tspan>
+      <tspan x="17.66071" y="-3.079688" style="font-style: oblique; font-size: 3.85px; font-family: 'DejaVu Sans'; fill: #5d7183">l</tspan>
+      <tspan x="7.725711" y="-0.808188" style="font-size: 5.5px; font-family: 'DejaVu Sans'; fill: #5d7183">,</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 6.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="101.7" y="42.058674" transform="rotate(-0 101.7 42.058674)">LayerNorm +</text>
+   </g>
+   <g id="text_5">
+    <!-- shared self-attention $SA^*$ -->
+    <g style="fill: #5d7183" transform="translate(67.329 57.836607)">
+     <text>
+      <tspan x="0" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">s</tspan>
+      <tspan x="2.808502" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">h</tspan>
+      <tspan x="6.225021" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">a</tspan>
+      <tspan x="9.528366" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">r</tspan>
+      <tspan x="11.744629" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">e</tspan>
+      <tspan x="15.061127" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">d</tspan>
+      <tspan x="18.48291" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183"> </tspan>
+      <tspan x="20.196442" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">s</tspan>
+      <tspan x="23.004944" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">e</tspan>
+      <tspan x="26.321442" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">l</tspan>
+      <tspan x="27.819138" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">f</tspan>
+      <tspan x="29.716919" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">-</tspan>
+      <tspan x="31.662079" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">a</tspan>
+      <tspan x="34.965424" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">t</tspan>
+      <tspan x="37.079041" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">t</tspan>
+      <tspan x="39.192657" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">e</tspan>
+      <tspan x="42.509155" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">n</tspan>
+      <tspan x="45.925674" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">t</tspan>
+      <tspan x="48.039291" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">i</tspan>
+      <tspan x="49.536987" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">o</tspan>
+      <tspan x="52.835068" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">n</tspan>
+      <tspan x="56.251587" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183"> </tspan>
+      <tspan x="57.965118" y="-0.9698" style="font-style: oblique; font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">S</tspan>
+      <tspan x="61.386902" y="-0.9698" style="font-style: oblique; font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">A</tspan>
+      <tspan x="66.188682" y="-3.2" style="font-size: 3.78px; font-family: 'DejaVu Sans'; fill: #5d7183">*</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 6.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="193.32" y="42.13151" transform="rotate(-0 193.32 42.13151)">Independent per layer</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 5.3px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5d7183" x="193.32" y="57.246943" transform="rotate(-0 193.32 57.246943)">source-attn · cross-attn · FFNs · LN</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 6.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="279.36" y="42.158713" transform="rotate(-0 279.36 42.158713)">Output layer 1</text>
+   </g>
+   <g id="text_9">
+    <!-- $x',m'$ streams -->
+    <g style="fill: #5d7183" transform="translate(260.568 57.215607)">
+     <text>
+      <tspan x="0" y="-0.658862" style="font-style: oblique; font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">x</tspan>
+      <tspan x="7.380073" y="-0.658862" style="font-style: oblique; font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">m</tspan>
+      <tspan x="3.431327" y="-2.889062" style="font-size: 3.78px; font-family: 'cmsy10'; fill: #5d7183">0</tspan>
+      <tspan x="12.881124" y="-2.889062" style="font-size: 3.78px; font-family: 'cmsy10'; fill: #5d7183">0</tspan>
+      <tspan x="4.616315" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">,</tspan>
+      <tspan x="14.066112" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183"> </tspan>
+      <tspan x="15.779644" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">s</tspan>
+      <tspan x="18.588146" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">t</tspan>
+      <tspan x="20.701763" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">r</tspan>
+      <tspan x="22.918026" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">e</tspan>
+      <tspan x="26.234523" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">a</tspan>
+      <tspan x="29.537868" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">m</tspan>
+      <tspan x="34.788997" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">s</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 7.1px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="32.4" y="87.28408" transform="rotate(-0 32.4 87.28408)">Layer 2</text>
+   </g>
+   <g id="text_11">
+    <!-- $x^{(l)},m^{(l)}$ -->
+    <g style="fill: #5d7183" transform="translate(22.1975 102.659934)">
+     <text>
+      <tspan x="0" y="-0.808188" style="font-style: oblique; font-size: 5.5px; font-family: 'DejaVu Sans'; fill: #5d7183">x</tspan>
+      <tspan x="10.545535" y="-0.808188" style="font-style: oblique; font-size: 5.5px; font-family: 'DejaVu Sans'; fill: #5d7183">m</tspan>
+      <tspan x="3.501615" y="-3.079688" style="font-size: 3.85px; font-family: 'DejaVu Sans'; fill: #5d7183">(</tspan>
+      <tspan x="6.073294" y="-3.079688" style="font-size: 3.85px; font-family: 'DejaVu Sans'; fill: #5d7183">)</tspan>
+      <tspan x="16.158683" y="-3.079688" style="font-size: 3.85px; font-family: 'DejaVu Sans'; fill: #5d7183">(</tspan>
+      <tspan x="18.730363" y="-3.079688" style="font-size: 3.85px; font-family: 'DejaVu Sans'; fill: #5d7183">)</tspan>
+      <tspan x="5.003641" y="-3.079688" style="font-style: oblique; font-size: 3.85px; font-family: 'DejaVu Sans'; fill: #5d7183">l</tspan>
+      <tspan x="17.66071" y="-3.079688" style="font-style: oblique; font-size: 3.85px; font-family: 'DejaVu Sans'; fill: #5d7183">l</tspan>
+      <tspan x="7.725711" y="-0.808188" style="font-size: 5.5px; font-family: 'DejaVu Sans'; fill: #5d7183">,</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 6.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="101.7" y="87.083502" transform="rotate(-0 101.7 87.083502)">LayerNorm +</text>
+   </g>
+   <g id="text_13">
+    <!-- shared self-attention $SA^*$ -->
+    <g style="fill: #5d7183" transform="translate(67.329 102.861434)">
+     <text>
+      <tspan x="0" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">s</tspan>
+      <tspan x="2.808502" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">h</tspan>
+      <tspan x="6.225021" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">a</tspan>
+      <tspan x="9.528366" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">r</tspan>
+      <tspan x="11.744629" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">e</tspan>
+      <tspan x="15.061127" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">d</tspan>
+      <tspan x="18.48291" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183"> </tspan>
+      <tspan x="20.196442" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">s</tspan>
+      <tspan x="23.004944" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">e</tspan>
+      <tspan x="26.321442" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">l</tspan>
+      <tspan x="27.819138" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">f</tspan>
+      <tspan x="29.716919" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">-</tspan>
+      <tspan x="31.662079" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">a</tspan>
+      <tspan x="34.965424" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">t</tspan>
+      <tspan x="37.079041" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">t</tspan>
+      <tspan x="39.192657" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">e</tspan>
+      <tspan x="42.509155" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">n</tspan>
+      <tspan x="45.925674" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">t</tspan>
+      <tspan x="48.039291" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">i</tspan>
+      <tspan x="49.536987" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">o</tspan>
+      <tspan x="52.835068" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">n</tspan>
+      <tspan x="56.251587" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183"> </tspan>
+      <tspan x="57.965118" y="-0.9698" style="font-style: oblique; font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">S</tspan>
+      <tspan x="61.386902" y="-0.9698" style="font-style: oblique; font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">A</tspan>
+      <tspan x="66.188682" y="-3.2" style="font-size: 3.78px; font-family: 'DejaVu Sans'; fill: #5d7183">*</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 6.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="193.32" y="87.156338" transform="rotate(-0 193.32 87.156338)">Independent per layer</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 5.3px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5d7183" x="193.32" y="102.27177" transform="rotate(-0 193.32 102.27177)">source-attn · cross-attn · FFNs · LN</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 6.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="279.36" y="87.183541" transform="rotate(-0 279.36 87.183541)">Output layer 2</text>
+   </g>
+   <g id="text_17">
+    <!-- $x',m'$ streams -->
+    <g style="fill: #5d7183" transform="translate(260.568 102.240434)">
+     <text>
+      <tspan x="0" y="-0.658862" style="font-style: oblique; font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">x</tspan>
+      <tspan x="7.380073" y="-0.658862" style="font-style: oblique; font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">m</tspan>
+      <tspan x="3.431327" y="-2.889062" style="font-size: 3.78px; font-family: 'cmsy10'; fill: #5d7183">0</tspan>
+      <tspan x="12.881124" y="-2.889062" style="font-size: 3.78px; font-family: 'cmsy10'; fill: #5d7183">0</tspan>
+      <tspan x="4.616315" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">,</tspan>
+      <tspan x="14.066112" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183"> </tspan>
+      <tspan x="15.779644" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">s</tspan>
+      <tspan x="18.588146" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">t</tspan>
+      <tspan x="20.701763" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">r</tspan>
+      <tspan x="22.918026" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">e</tspan>
+      <tspan x="26.234523" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">a</tspan>
+      <tspan x="29.537868" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">m</tspan>
+      <tspan x="34.788997" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">s</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 7.1px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="32.4" y="132.308908" transform="rotate(-0 32.4 132.308908)">Layer 3</text>
+   </g>
+   <g id="text_19">
+    <!-- $x^{(l)},m^{(l)}$ -->
+    <g style="fill: #5d7183" transform="translate(22.1975 147.684762)">
+     <text>
+      <tspan x="0" y="-0.808188" style="font-style: oblique; font-size: 5.5px; font-family: 'DejaVu Sans'; fill: #5d7183">x</tspan>
+      <tspan x="10.545535" y="-0.808188" style="font-style: oblique; font-size: 5.5px; font-family: 'DejaVu Sans'; fill: #5d7183">m</tspan>
+      <tspan x="3.501615" y="-3.079688" style="font-size: 3.85px; font-family: 'DejaVu Sans'; fill: #5d7183">(</tspan>
+      <tspan x="6.073294" y="-3.079688" style="font-size: 3.85px; font-family: 'DejaVu Sans'; fill: #5d7183">)</tspan>
+      <tspan x="16.158683" y="-3.079688" style="font-size: 3.85px; font-family: 'DejaVu Sans'; fill: #5d7183">(</tspan>
+      <tspan x="18.730363" y="-3.079688" style="font-size: 3.85px; font-family: 'DejaVu Sans'; fill: #5d7183">)</tspan>
+      <tspan x="5.003641" y="-3.079688" style="font-style: oblique; font-size: 3.85px; font-family: 'DejaVu Sans'; fill: #5d7183">l</tspan>
+      <tspan x="17.66071" y="-3.079688" style="font-style: oblique; font-size: 3.85px; font-family: 'DejaVu Sans'; fill: #5d7183">l</tspan>
+      <tspan x="7.725711" y="-0.808188" style="font-size: 5.5px; font-family: 'DejaVu Sans'; fill: #5d7183">,</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 6.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="101.7" y="132.10833" transform="rotate(-0 101.7 132.10833)">LayerNorm +</text>
+   </g>
+   <g id="text_21">
+    <!-- shared self-attention $SA^*$ -->
+    <g style="fill: #5d7183" transform="translate(67.329 147.886262)">
+     <text>
+      <tspan x="0" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">s</tspan>
+      <tspan x="2.808502" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">h</tspan>
+      <tspan x="6.225021" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">a</tspan>
+      <tspan x="9.528366" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">r</tspan>
+      <tspan x="11.744629" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">e</tspan>
+      <tspan x="15.061127" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">d</tspan>
+      <tspan x="18.48291" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183"> </tspan>
+      <tspan x="20.196442" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">s</tspan>
+      <tspan x="23.004944" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">e</tspan>
+      <tspan x="26.321442" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">l</tspan>
+      <tspan x="27.819138" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">f</tspan>
+      <tspan x="29.716919" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">-</tspan>
+      <tspan x="31.662079" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">a</tspan>
+      <tspan x="34.965424" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">t</tspan>
+      <tspan x="37.079041" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">t</tspan>
+      <tspan x="39.192657" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">e</tspan>
+      <tspan x="42.509155" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">n</tspan>
+      <tspan x="45.925674" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">t</tspan>
+      <tspan x="48.039291" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">i</tspan>
+      <tspan x="49.536987" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">o</tspan>
+      <tspan x="52.835068" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">n</tspan>
+      <tspan x="56.251587" y="-0.9698" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183"> </tspan>
+      <tspan x="57.965118" y="-0.9698" style="font-style: oblique; font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">S</tspan>
+      <tspan x="61.386902" y="-0.9698" style="font-style: oblique; font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">A</tspan>
+      <tspan x="66.188682" y="-3.2" style="font-size: 3.78px; font-family: 'DejaVu Sans'; fill: #5d7183">*</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 6.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="193.32" y="132.181166" transform="rotate(-0 193.32 132.181166)">Independent per layer</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 5.3px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5d7183" x="193.32" y="147.296598" transform="rotate(-0 193.32 147.296598)">source-attn · cross-attn · FFNs · LN</text>
+   </g>
+   <g id="text_24">
+    <text style="font-weight: 700; font-size: 6.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #18324b" x="279.36" y="132.208369" transform="rotate(-0 279.36 132.208369)">Output layer 3</text>
+   </g>
+   <g id="text_25">
+    <!-- $x',m'$ streams -->
+    <g style="fill: #5d7183" transform="translate(260.568 147.265262)">
+     <text>
+      <tspan x="0" y="-0.658862" style="font-style: oblique; font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">x</tspan>
+      <tspan x="7.380073" y="-0.658862" style="font-style: oblique; font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">m</tspan>
+      <tspan x="3.431327" y="-2.889062" style="font-size: 3.78px; font-family: 'cmsy10'; fill: #5d7183">0</tspan>
+      <tspan x="12.881124" y="-2.889062" style="font-size: 3.78px; font-family: 'cmsy10'; fill: #5d7183">0</tspan>
+      <tspan x="4.616315" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">,</tspan>
+      <tspan x="14.066112" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183"> </tspan>
+      <tspan x="15.779644" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">s</tspan>
+      <tspan x="18.588146" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">t</tspan>
+      <tspan x="20.701763" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">r</tspan>
+      <tspan x="22.918026" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">e</tspan>
+      <tspan x="26.234523" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">a</tspan>
+      <tspan x="29.537868" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">m</tspan>
+      <tspan x="34.788997" y="-0.658862" style="font-size: 5.4px; font-family: 'DejaVu Sans'; fill: #5d7183">s</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_26">
+    <!-- Shared $W_Q,W_K,W_V,W_O$ -->
+    <g style="fill: #18324b" transform="translate(339.516 57.215172)">
+     <text>
+      <tspan x="0" y="-0.546875" style="font-weight: 700; font-size: 7.2px; font-family: 'DejaVu Sans'; fill: #18324b">S</tspan>
+      <tspan x="5.176544" y="-0.546875" style="font-weight: 700; font-size: 7.2px; font-family: 'DejaVu Sans'; fill: #18324b">h</tspan>
+      <tspan x="10.293427" y="-0.546875" style="font-weight: 700; font-size: 7.2px; font-family: 'DejaVu Sans'; fill: #18324b">a</tspan>
+      <tspan x="15.143585" y="-0.546875" style="font-weight: 700; font-size: 7.2px; font-family: 'DejaVu Sans'; fill: #18324b">r</tspan>
+      <tspan x="18.688202" y="-0.546875" style="font-weight: 700; font-size: 7.2px; font-family: 'DejaVu Sans'; fill: #18324b">e</tspan>
+      <tspan x="23.562927" y="-0.546875" style="font-weight: 700; font-size: 7.2px; font-family: 'DejaVu Sans'; fill: #18324b">d</tspan>
+      <tspan x="28.707886" y="-0.546875" style="font-weight: 700; font-size: 7.2px; font-family: 'DejaVu Sans'; fill: #18324b"> </tspan>
+      <tspan x="31.210175" y="-0.546875" style="font-style: oblique; font-size: 7.2px; font-family: 'DejaVu Sans'; fill: #18324b">W</tspan>
+      <tspan x="46.158972" y="-0.546875" style="font-style: oblique; font-size: 7.2px; font-family: 'DejaVu Sans'; fill: #18324b">W</tspan>
+      <tspan x="60.446927" y="-0.546875" style="font-style: oblique; font-size: 7.2px; font-family: 'DejaVu Sans'; fill: #18324b">W</tspan>
+      <tspan x="74.877368" y="-0.546875" style="font-style: oblique; font-size: 7.2px; font-family: 'DejaVu Sans'; fill: #18324b">W</tspan>
+      <tspan x="38.316956" y="0.533121" style="font-style: oblique; font-size: 5.04px; font-family: 'DejaVu Sans'; fill: #18324b">Q</tspan>
+      <tspan x="53.265753" y="0.533121" style="font-style: oblique; font-size: 5.04px; font-family: 'DejaVu Sans'; fill: #18324b">K</tspan>
+      <tspan x="67.553708" y="0.533121" style="font-style: oblique; font-size: 5.04px; font-family: 'DejaVu Sans'; fill: #18324b">V</tspan>
+      <tspan x="81.984149" y="0.533121" style="font-style: oblique; font-size: 5.04px; font-family: 'DejaVu Sans'; fill: #18324b">O</tspan>
+      <tspan x="42.473975" y="-0.546875" style="font-size: 7.2px; font-family: 'DejaVu Sans'; fill: #18324b">,</tspan>
+      <tspan x="56.761929" y="-0.546875" style="font-size: 7.2px; font-family: 'DejaVu Sans'; fill: #18324b">,</tspan>
+      <tspan x="71.192371" y="-0.546875" style="font-size: 7.2px; font-family: 'DejaVu Sans'; fill: #18324b">,</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_27">
+    <!-- one $32\to32$ self-attention module -->
+    <g style="fill: #5d7183" transform="translate(331.74 76.841379)">
+     <text>
+      <tspan x="0" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">o</tspan>
+      <tspan x="3.670898" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">n</tspan>
+      <tspan x="7.473633" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">e</tspan>
+      <tspan x="11.165039" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183"> </tspan>
+      <tspan x="13.072266" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">3</tspan>
+      <tspan x="16.889648" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">2</tspan>
+      <tspan x="21.875977" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">→</tspan>
+      <tspan x="28.072266" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">3</tspan>
+      <tspan x="31.889648" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">2</tspan>
+      <tspan x="35.707031" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183"> </tspan>
+      <tspan x="37.614258" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">s</tspan>
+      <tspan x="40.740234" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">e</tspan>
+      <tspan x="44.431641" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">l</tspan>
+      <tspan x="46.098633" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">f</tspan>
+      <tspan x="48.210938" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">-</tspan>
+      <tspan x="50.375977" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">a</tspan>
+      <tspan x="54.052734" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">t</tspan>
+      <tspan x="56.405273" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">t</tspan>
+      <tspan x="58.757812" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">e</tspan>
+      <tspan x="62.449219" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">n</tspan>
+      <tspan x="66.251953" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">t</tspan>
+      <tspan x="68.604492" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">i</tspan>
+      <tspan x="70.271484" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">o</tspan>
+      <tspan x="73.942383" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">n</tspan>
+      <tspan x="77.745117" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183"> </tspan>
+      <tspan x="79.652344" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">m</tspan>
+      <tspan x="85.49707" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">o</tspan>
+      <tspan x="89.167969" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">d</tspan>
+      <tspan x="92.976562" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">u</tspan>
+      <tspan x="96.779297" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">l</tspan>
+      <tspan x="98.446289" y="-0.4375" style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #5d7183">e</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5d7183" x="382.68" y="91.849655" transform="rotate(-0 382.68 91.849655)">4,224 parameters · used by all 3 layers</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #18324b" transform="translate(332.28 125.981456)">Independent self-attention: 12,672 params</text>
+    <text style="font-size: 6px; font-family: 'DejaVu Sans'; fill: #18324b" transform="translate(332.28 133.183097)">Shared self-attention: 4,224 params (−8,448; −6.07% total model)</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 5.8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5d7183" x="332.28" y="173.40066" transform="rotate(-0 332.28 173.40066)">All three self-attention calls still execute: parameters fall; FLOPs do not.</text>
+   </g>
+   <g id="patch_15">
+    <path d="M 57.083906 47.594483 
+Q 59.402327 47.594483 60.882222 47.594483 
+" clip-path="url(#pda21624e88)" style="fill: none; stroke: #3976a8; stroke-width: 0.75; stroke-linecap: round"/>
+    <path d="M 58.482222 46.394483 
+L 60.882222 47.594483 
+L 58.482222 48.794483 
+z
+" clip-path="url(#pda21624e88)" style="fill: #3976a8; stroke: #3976a8; stroke-width: 0.75; stroke-linecap: round"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 141.318105 47.594483 
+Q 144.177997 47.594483 146.199362 47.594483 
+" clip-path="url(#pda21624e88)" style="fill: none; stroke: #5d7183; stroke-width: 0.75; stroke-linecap: round"/>
+    <path d="M 143.799362 46.394483 
+L 146.199362 47.594483 
+L 143.799362 48.794483 
+z
+" clip-path="url(#pda21624e88)" style="fill: #5d7183; stroke: #5d7183; stroke-width: 0.75; stroke-linecap: round"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 239.598105 47.594483 
+Q 242.457997 47.594483 244.479362 47.594483 
+" clip-path="url(#pda21624e88)" style="fill: none; stroke: #5d7183; stroke-width: 0.75; stroke-linecap: round"/>
+    <path d="M 242.079362 46.394483 
+L 244.479362 47.594483 
+L 242.079362 48.794483 
+z
+" clip-path="url(#pda21624e88)" style="fill: #5d7183; stroke: #5d7183; stroke-width: 0.75; stroke-linecap: round"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 57.083906 92.61931 
+Q 59.402327 92.61931 60.882222 92.61931 
+" clip-path="url(#pda21624e88)" style="fill: none; stroke: #3976a8; stroke-width: 0.75; stroke-linecap: round"/>
+    <path d="M 58.482222 91.41931 
+L 60.882222 92.61931 
+L 58.482222 93.81931 
+z
+" clip-path="url(#pda21624e88)" style="fill: #3976a8; stroke: #3976a8; stroke-width: 0.75; stroke-linecap: round"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 141.318105 92.61931 
+Q 144.177997 92.61931 146.199362 92.61931 
+" clip-path="url(#pda21624e88)" style="fill: none; stroke: #5d7183; stroke-width: 0.75; stroke-linecap: round"/>
+    <path d="M 143.799362 91.41931 
+L 146.199362 92.61931 
+L 143.799362 93.81931 
+z
+" clip-path="url(#pda21624e88)" style="fill: #5d7183; stroke: #5d7183; stroke-width: 0.75; stroke-linecap: round"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 239.598105 92.61931 
+Q 242.457997 92.61931 244.479362 92.61931 
+" clip-path="url(#pda21624e88)" style="fill: none; stroke: #5d7183; stroke-width: 0.75; stroke-linecap: round"/>
+    <path d="M 242.079362 91.41931 
+L 244.479362 92.61931 
+L 242.079362 93.81931 
+z
+" clip-path="url(#pda21624e88)" style="fill: #5d7183; stroke: #5d7183; stroke-width: 0.75; stroke-linecap: round"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 57.083906 137.644138 
+Q 59.402327 137.644138 60.882222 137.644138 
+" clip-path="url(#pda21624e88)" style="fill: none; stroke: #3976a8; stroke-width: 0.75; stroke-linecap: round"/>
+    <path d="M 58.482222 136.444138 
+L 60.882222 137.644138 
+L 58.482222 138.844138 
+z
+" clip-path="url(#pda21624e88)" style="fill: #3976a8; stroke: #3976a8; stroke-width: 0.75; stroke-linecap: round"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 141.318105 137.644138 
+Q 144.177997 137.644138 146.199362 137.644138 
+" clip-path="url(#pda21624e88)" style="fill: none; stroke: #5d7183; stroke-width: 0.75; stroke-linecap: round"/>
+    <path d="M 143.799362 136.444138 
+L 146.199362 137.644138 
+L 143.799362 138.844138 
+z
+" clip-path="url(#pda21624e88)" style="fill: #5d7183; stroke: #5d7183; stroke-width: 0.75; stroke-linecap: round"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 239.598105 137.644138 
+Q 242.457997 137.644138 244.479362 137.644138 
+" clip-path="url(#pda21624e88)" style="fill: none; stroke: #5d7183; stroke-width: 0.75; stroke-linecap: round"/>
+    <path d="M 242.079362 136.444138 
+L 244.479362 137.644138 
+L 242.079362 138.844138 
+z
+" clip-path="url(#pda21624e88)" style="fill: #5d7183; stroke: #5d7183; stroke-width: 0.75; stroke-linecap: round"/>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pda21624e88">
+   <rect x="1.8" y="1.8" width="504" height="223.2"/>
+  </clipPath>
+ </defs>
+</svg>

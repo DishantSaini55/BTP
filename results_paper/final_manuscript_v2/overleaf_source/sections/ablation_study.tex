@@ -1,0 +1,19 @@
+\section{Ablation and CRAFT-Inspired Analysis}\label{sec:ablation}
+\subsection{Anchor and parameter-sharing ablations}
+The constant-position anchor AO-1 has 8,516.523 MSE, compared with 3,975.058 for CV-anchored AO-2, a 53.33\% lower mean error for AO-2. This supports the kinematic anchor in these frozen transformer variants; it does not establish a general physical-dynamics constraint. Against CV, the seed-paired AO-2 and AO-3 mean differences are small and their intervals include zero. AO-3 reduces unique trainable parameters from 76,804 to 68,356 (8,448 fewer; 11.0\%). The five-seed AO-3 minus AO-2 interval includes zero, so the compactness result is clearer than any accuracy difference.
+
+\subsection{Development-only temporal concept analysis}
+We used the frozen AO-3 seed-20260928 checkpoint and development data only. Genuine nonnegative ReLU FFN activations had shapes $[988,15,128]$ for training and $[432,15,128]$ for GP7 validation. An exploratory rank-4 NMF bank, fitted in original activation coordinates, achieved relative Frobenius reconstruction errors 0.175750 (train) and 0.371239 (validation). Matched factor cosine stability was 1.000000; the full refit converged in 62 iterations. The identity intervention output error was zero, and Stage 2B reconstruction relative output deviation was 0.0027753 on its sampled check.
+
+Three of four recursive parent decompositions passed the numerical screen. C1 reached the 200-iteration cap with convergence warnings, so its recursive factors remain unsupported. Three descriptive associations crossed the fixed criteria: C1 with mean observed velocity ($\rho=-0.519$), C1 with acceleration ($\rho=-0.386$), and C3 with mean velocity ($\rho=0.304$). Window overlap and repeated video-track groups make these correlations descriptive; no concepts are assigned motion names.
+
+\begin{figure*}[t]\centering\includegraphics[width=.9\textwidth]{diagrams/craft_temporal_concepts.png}\caption{Temporal adaptation path for the development-only CRAFT-inspired analysis.}\label{fig:craftworkflow}\end{figure*}
+
+\subsection{Sobol sensitivity and fidelity limits}
+The Stage 3 Sobol analysis used a deterministic 32-window GP7 sample and four predefined scalar outputs: final predicted center $x$, final center $y$, final displacement norm, and CV-correction energy. Estimates converged under the declared rule. Within independent uniform amplitude interventions on the selected reconstructed FFN branch, C2 dominated center-coordinate and correction-energy sensitivity; C4 dominated displacement-norm sensitivity. This is branch-relative sensitivity, not global model importance.
+
+Seven of eight insertion/deletion screens passed; displacement-norm deletion failed. The selected branch had limited absolute effect on center/displacement means, and small full-versus-original denominators can inflate normalized fidelity AUCs. Factorization and recursive analysis were exploratory. There are no validated semantic labels, implicit-differentiation attribution maps, or human-utility results; this is not a faithful full CRAFT reproduction.
+
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/PARENT_CONCEPT_PROFILES.png}\caption{Numeric parent coefficient profiles; no semantic concept labels are asserted.}\label{fig:concepts}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/SOBOL_IMPORTANCE.png}\caption{Branch-relative sensitivity indices for four scalar outputs.}\label{fig:sobol}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/INSERTION_DELETION_FIDELITY.png}\caption{Insertion/deletion screen; displacement-norm deletion fails.}\label{fig:fidelity}\end{figure}

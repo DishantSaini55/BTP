@@ -1,0 +1,70 @@
+﻿\section{Experimental Results}\label{sec:results}
+\subsection{Official-test comparison}
+Table~\ref{tab:official} summarizes all six frozen model identities. Neural values are the mean and sample standard deviation across five seeds; the remaining methods have one deterministic result. Ridge is strongest by the frozen primary MSE. AO-2 and AO-3 improve over CV by only 0.555\% and 0.880\%, respectively. AO-1 is 113.060\% worse than CV, while constant position is 189.158\% worse.
+
+\begin{table*}[t]\centering\scriptsize
+\caption{Canonical corrected Phase 6B official-test metrics. MSE, C-MSE and CF-MSE are in px$^2$; neural MSE is mean $\pm$ sample SD over five seeds. Relative change is $(MSE_{model}/MSE_{CV}-1)\times100$; negative values improve on CV.}\begin{tabular}{lrrrrrr}
+\toprule Model & Runs & Parameters & MSE & C-MSE & CF-MSE & Change vs. CV \\
+\midrule
+AO-0 (CV) & 1 & 0 & 3997.237 & 6031.335 & 27599.699 & -- \\
+AO-1 & 5 & 76804 & 8516.523 $\pm$ 1145.123 & 16072.016 & 57260.427 & +113.060\% \\
+AO-2 & 5 & 76804 & 3975.058 $\pm$ 82.442 & 5907.203 & 25938.171 & -0.555\% \\
+AO-3 & 5 & 68356 & 3962.073 $\pm$ 82.551 & 5877.412 & 25924.384 & -0.880\% \\
+AO-RIDGE & 1 & 11700 & 2889.718 & 5244.799 & 24276.293 & -27.707\% \\
+AO-CP (constant position) & 1 & 0 & 11558.828 & 21746.627 & 80514.547 & +189.158\% \\
+\bottomrule\end{tabular}\label{tab:official}
+\end{table*}
+
+\subsection{Neural seed results and paired comparisons}
+Table~\ref{tab:seeds} lists all 15 official-test neural results. Seed realizations share the same 2,615 windows. Table~\ref{tab:paired} reports the predeclared seed-paired comparisons; intervals for AO-2 and AO-3 versus CV include zero. Ridge comparisons against neural seed distributions are descriptive because ridge has one frozen fit.
+
+\begin{table*}[t]\centering\small
+\caption{Individual neural seed MSE (px$^2$), all evaluated on identical official-test windows.}\begin{tabular}{r rrr}\toprule Seed & AO-1 & AO-2 & AO-3\\\midrule
+20260928 & 10385.226 & 3992.012 & 3972.971\\
+20260929 & 8501.335 & 3989.174 & 3954.972\\
+20260930 & 7555.998 & 4005.926 & 3962.000\\
+20260931 & 7605.475 & 4053.244 & 4076.577\\
+20260932 & 8534.582 & 3834.936 & 3843.842\\\bottomrule\end{tabular}\label{tab:seeds}\end{table*}
+
+\begin{table*}[t]\centering\scriptsize
+\caption{Predeclared paired comparisons, first minus second. Seed-level 95\% $t$ intervals are shown where five paired neural seeds are available. Ridge-versus-neural intervals describe neural seed variability around the single ridge fit.}\begin{tabular}{lrrl}\toprule Comparison & Mean difference & 95\% interval & Note\\\midrule
+AO-2 $-$ AO-1 & -4541.465 & [-5986.323, -3096.606] & Five paired seeds\\
+AO-2 $-$ AO-0 & -22.179 & [-124.544, 80.186] & Includes zero\\
+AO-3 $-$ AO-0 & -35.165 & [-137.666, 67.336] & Includes zero\\
+AO-3 $-$ AO-2 & -12.986 & [-48.337, 22.366] & Includes zero\\
+AO-RIDGE $-$ AO-0 & -1107.519 & Deterministic difference & One result each\\
+AO-RIDGE $-$ AO-2 & -1085.340 & [-1187.705, -982.975] & Descriptive\\
+AO-RIDGE $-$ AO-3 & -1072.354 & [-1174.855, -969.853] & Descriptive\\
+\bottomrule\end{tabular}\label{tab:paired}
+\end{table*}
+
+\begin{table*}[t]\centering\scriptsize
+\caption{10,000-replicate track-cluster bootstrap intervals, first minus second, conditional on the observed 861 clusters.}\begin{tabular}{lr}\toprule Comparison & 95\% bootstrap interval\\\midrule
+AO-2 $-$ AO-1 & [-5820.981, -4287.765]\\
+AO-2 $-$ AO-0 & [-515.327, -282.596]\\
+AO-3 $-$ AO-0 & [-506.376, -279.113]\\
+AO-3 $-$ AO-2 & [-16.097, -2.739]\\
+AO-RIDGE $-$ AO-0 & [-1530.668, -1082.711]\\
+AO-RIDGE $-$ AO-2 & [-1210.421, -632.147]\\
+AO-RIDGE $-$ AO-3 & [-1206.444, -636.446]\\
+\bottomrule\end{tabular}\label{tab:bootstrap}\end{table*}
+
+The AO-3 minus AO-2 track-bootstrap interval excludes zero, while the seed-paired interval includes zero. These represent distinct conditional variation sources and should not be collapsed into a general population claim. Five seeds are repeated fits, and cluster intervals condition on the particular test videos and tracks.
+
+\subsection{Per-video, per-track, and horizon analyses}
+The macro-video and macro-track summaries in Table~\ref{tab:macro} average each run's within-unit errors. Full per-video and per-track rows are supplied in the accompanying evidence package. The per-video figure uses concise labels keyed to official video IDs. Horizon error rises with forecast duration; distribution plots show substantial track/window heterogeneity. These secondary analyses are descriptive; pooled MSE remains the frozen primary criterion.
+
+\begin{table}[t]\centering\scriptsize
+\caption{Macro MSE averages over available runs.}\begin{tabular}{lrr}\toprule Model & Video & Track\\\midrule
+AO-0 & 3785.372 & 4975.977\\AO-1 & 8414.608 & 9553.045\\AO-2 & 3761.633 & 4540.468\\AO-3 & 3744.505 & 4530.801\\AO-RIDGE & 2747.340 & 3690.355\\AO-CP & 11265.549 & 15835.702\\\bottomrule\end{tabular}\label{tab:macro}\end{table}
+
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/horizon_mse.png}\caption{MSE at forecast steps 1, 15, 30 and 45.}\label{fig:horizon}\end{figure}
+\begin{figure*}[t]\centering\includegraphics[width=.98\textwidth]{figures/per_video_mse.png}\caption{Per-video MSE averaged over available runs. Video labels map to canonical IDs in the v1 supporting-data key.}\label{fig:pervideo}\end{figure*}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/per_track_distribution.png}\caption{Per-track MSE distribution; neural values average seed errors within each cluster; whiskers denote the 10th--90th percentiles.}\label{fig:pertrack}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/per_window_error_ecdf.png}\caption{Per-window MSE empirical CDF; neural errors are averaged across five seeds; x-axis is capped at the 99th percentile.}\label{fig:ecdf}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/parameter_accuracy.png}\caption{Trainable parameters versus official-test MSE.}\label{fig:params}\end{figure}
+
+\subsection{Runtime and corrected ridge path}
+The matched CPU benchmark used an Intel i5-8365U, four threads, 50 warm-ups and 500 timed iterations. AO-2 median latency was 99.049 ms (batch 1) and 114.574 ms (batch 8); AO-3 was 49.395 and 102.235 ms. This is a single-machine benchmark. Official-test wall-clock inference time was not separately recorded.
+
+The v1 evaluator combined a ridge residual in normalized coordinates with a raw-pixel CV forecast before scoring. The v2 correction constructs CV in normalized coordinates, adds the frozen normalized residual, then applies the same train-only inverse normalization. Only deterministic AO-RIDGE seed 20260928 changed (MSE 3,986.643 to 2,889.718); video membership, XML hashes, order, neural results, checkpoint hashes and alpha 100 stayed fixed. This repaired coordinate consistency; it was not test-driven model selection or tuning. The v1 output remains historical and superseded.

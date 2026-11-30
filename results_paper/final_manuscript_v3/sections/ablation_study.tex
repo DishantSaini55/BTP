@@ -1,0 +1,22 @@
+\section{Ablation and Concept Analysis}\label{sec:ablation}
+\subsection{Anchor contribution}
+The constant-position AO-1 score is 8,516.523 px$^2$, compared with 3,975.058 px$^2$ for CV-anchored AO-2. This is a 53.33\% lower mean error for AO-2 within these frozen transformer variants. The result supports the practical value of the kinematic anchor in this comparison; it does not establish a general physical constraint or guarantee under distribution shift. Constant position alone is markedly weaker than CV, with MSE 11,558.828 px$^2$.
+
+\subsection{Parameter sharing}
+AO-3 contains 8,448 fewer trainable parameters than AO-2, an 11.0\% reduction. Its mean MSE is 12.986 px$^2$ lower, but the paired five-seed 95\% interval is [--48.337, 22.366] and includes zero. The evidence therefore supports the compactness claim, but not a reliable accuracy advantage over AO-2. Parameter sharing here refers to reusing the self-attention weights, not to reducing the number of attention operations.
+
+\subsection{Development-only CRAFT-inspired analysis}
+We used the frozen AO-3 seed-20260928 checkpoint and development activations only. The saved genuine ReLU FFN activations were nonnegative and had shapes $[988,15,128]$ for training and $[432,15,128]$ for GP7 validation. An exploratory rank-4 NMF bank in original activation coordinates achieved relative Frobenius reconstruction error 0.175750 on training and 0.371239 on GP7 validation. Matched factor cosine stability was 1.000000 across the selected initializations, and the full refit converged in 62 iterations. The identity intervention changed model output by exactly zero; the sampled NMF reconstruction intervention had relative output deviation 0.0027753.
+
+Three of four recursive parent decompositions passed the numerical screen. Parent C1 reached its 200-iteration cap with convergence warnings, so that branch's recursive subfactors are not treated as supported. Quantitative motion associations crossing the predefined descriptive criteria were C1 with mean observed velocity ($\rho=-0.519$), C1 with acceleration ($\rho=-0.386$), and C3 with mean velocity ($\rho=0.304$). They are associations with observed-box descriptors, not validated semantic names; the concept IDs remain numeric.
+
+\begin{figure*}[t]\centering\includegraphics[width=.90\textwidth]{diagrams/craft_temporal_concepts.png}\caption{Trajectory-specific adaptation used in the development-only CRAFT-inspired analysis. Temporal tokens remain aligned through activation factorization and branch-level intervention.}\label{fig:craft}\end{figure*}
+
+\subsection{Sensitivity and fidelity screens}
+The Stage 3 Sobol analysis used 32 deterministic GP7 validation windows and four prespecified scalar outputs: final predicted center $x$, final center $y$, final displacement norm, and CV-correction energy. All estimates converged under the declared rule. Under independent uniform amplitude interventions on the selected reconstructed FFN branch, C2 dominated center-coordinate and correction-energy sensitivity, while C4 dominated displacement-norm sensitivity. These are conditional branch-relative effects rather than global model importance.
+
+Seven of eight insertion/deletion screens passed; displacement-norm deletion failed. The selected branch had limited absolute influence on center and displacement means, and small full-versus-original denominators can inflate normalized fidelity AUCs. The CRAFT investigation therefore supports a narrow numerical demonstration of temporal activation factorization and sensitivity, not validated semantic concepts, complete image-style attribution maps, a faithful full CRAFT reproduction, or human-centred utility.
+
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/PARENT_CONCEPT_PROFILES.png}\caption{Numeric parent-concept coefficient profiles from the development-only AO-3 factorization. No semantic labels are assigned.}\label{fig:conceptprofiles}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/SOBOL_IMPORTANCE.png}\caption{Branch-relative sensitivity estimates for four prespecified scalar outputs.}\label{fig:sobol}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/INSERTION_DELETION_FIDELITY.png}\caption{Insertion/deletion fidelity screen. Seven of eight checks pass; displacement-norm deletion fails.}\label{fig:fidelity}\end{figure}

@@ -1,0 +1,734 @@
+\title{\vspace{-0.6em}\Large\bfseries PACE-Net: Admission-Gated Context Enrichment for Pedestrian Trajectory Prediction in Unstructured Traffic}
+\author{Author names to be added; affiliation to be added}
+\date{}
+\begin{document}
+
+
+\begin{abstract}
+\noindent\textit{Abstract}---This paper presents PACE-Net (Pedestrian trajectory prediction with Admission-gated Context Enrichment), a two-pathway architecture for egocentric pedestrian forecasting in unstructured traffic. It retains the original motion pathway, native scene-context encoder, ROUTE alternative fusion, SAGE admission gate, MASC masked memory augmentation, and SATIE selective encoder-attention sharing. A ten-seed from-scratch GP6 evaluation found no reliable accuracy gain for the selected context model over matched MTN: mean test MSE was 4,221.713 $\pm$ 2,406.945 for PACE-Net and 3,265.529 $\pm$ 1,159.104 for MTN (217 windows from one held-out video); the confirmatory paired interval for their planned contrast included zero. A later, explicitly separate annotation-only investigation expanded to 988 training windows, 432 GP7 validation windows, and an official test of 2,615 windows from 13 videos and 861 track clusters. There, AO-RIDGE obtained 2,889.718 px$^2$ MSE, while five-seed AO-2 and AO-3 means were 3,975.058 $\pm$ 82.442 and 3,962.073 $\pm$ 82.551; these reduced-input follow-ups are not PACE-Net. A bounded CRAFT-inspired analysis used frozen AO-3 development activations: rank-4 reconstruction error was 0.175750 on training and 0.371239 on GP7 validation relative to the zero-reconstruction baseline of 1.0, while one displacement-norm deletion-fidelity screen failed. The evidence preserves PACE-Net as the architectural proposal while showing that context modules did not produce consistent accuracy gains and that later annotation-only results cannot be attributed to the full-input model.
+\par\smallskip\noindent\textit{Index Terms}---Pedestrian trajectory prediction, unstructured traffic, scene context, admission gating, adaptive fusion, transformer, weight sharing, IDD-PeD.
+\end{abstract}
+\section{Introduction}\label{sec:intro}
+\paragraph{Background.} Road traffic injuries remain a major public-health problem: the World Health Organization estimates 1.19 million road-traffic deaths per year, of which pedestrians account for 274,000 deaths (23\%)~\citep{who2023road}. Automated driving systems and advanced driver-assistance systems (ADAS) must therefore interact safely with pedestrians, avoiding collisions and allowing crossings to take place without hesitation~\citep{iddped2025}. A central capability is the anticipation of pedestrian motion: a vehicle that can estimate where a pedestrian will be one to two seconds ahead can brake, steer or yield early, whereas a purely reactive system must respond after the pedestrian has already entered the vehicle's path. Pedestrian trajectory prediction, i.e.\ forecasting the future bounding boxes of a pedestrian from an egocentric (vehicle-mounted) view, is accordingly a core component of the perception-and-planning stack.
+
+\paragraph{Problem context.} Most learning-based predictors have been developed and evaluated on datasets collected in structured traffic, such as PIE and JAAD, in which crosswalks, traffic signals and yielding behaviour regularise pedestrian motion~\citep{rasouli2019pie,iddped2025}. These conditions are not representative of many parts of the world. In unstructured traffic, pedestrians walk along carriageways, cross diagonally between moving vehicles, hesitate or change direction after beginning to cross, and share the road with a dense and heterogeneous mix of vehicles, often without signals or marked crossings~\citep{iddped2025}. The recently released IDD-PeD dataset captures such conditions in Indian traffic and reports that established trajectory predictors degrade markedly on it: the error of the Multimodal Transformer Network (MTN) increases by up to 1,208 mean-squared-error units relative to its error on PIE~\citep{iddped2025}. Reliable prediction in unstructured traffic therefore remains an open problem.
+
+\paragraph{Challenges.} Three difficulties are especially relevant. First, the \emph{motion cues are weak and ambiguous}: when pedestrians hesitate, pause or change direction, the past trajectory of a bounding box carries little information about the intended path, so predictors that rely on box history, ego-vehicle speed and optical flow alone have limited evidence on which to base a forecast. Second, \emph{pedestrians are frequently occluded and the scene varies strongly}, which further degrades visual and motion evidence and makes the appearance of the scene a poor guide to behaviour. Third, \emph{scene knowledge exists but is not exploited}: datasets such as IDD-PeD annotate, for every pedestrian track, the intersection type, signalisation, road type, location type, motion direction and occlusion state~\citep{iddped2025}. These attributes distinguish, for example, a pedestrian waiting at a signalised junction from one walking along an undivided road, yet compact trajectory models such as MTN~\citep{yin2021mtn} do not use them. Methods that do combine behavioural cues with scene information typically rely on image-level features such as regions of interest or segmentation maps and on stochastic decoders, and are evaluated on structured-traffic benchmarks~\citep{rasouli2022pedformer,sharma2025dual}.
+
+\paragraph{Motivation.} The availability of cheap, interpretable, native annotations motivates a lightweight use of scene context. Two practical questions arise. (i)~\emph{How should static context be injected into an attention model without disturbing the motion pathway that has already been learned, and without harming samples for which the context is uninformative?} A single context token that a gate may admit or reject for each sample offers a safe fallback to the original model. (ii)~\emph{Can the additional capacity be paid for by removing redundancy elsewhere in the network?} Compact attention-based predictors are small models trained on limited data, so additional modules increase the risk of over-fitting, while their stacked encoder layers repeat the same type of self-attention computation. Sharing parameters across layers reduces the parameter count and can act as a regulariser~\citep{dehghani2019universal,lan2020albert}, but tying entire layers is harmful when layers play different roles, so the question becomes which sub-modules can be tied safely. Finally, because the study concerns small differences between closely related models, a controlled comparison under one protocol, with several seeds, is needed to separate genuine effects from run-to-run variation.
+
+\paragraph{Approach and contributions.} This paper proposes PACE-Net, short for \emph{Pedestrian trajectory prediction with Admission-gated Context Enrichment} (Fig.~\ref{fig:overall}), a new architecture for pedestrian trajectory prediction in unstructured traffic. Its design rests on a separation of concerns: a \emph{motion pathway} models how the pedestrian moves, a \emph{context pathway} describes where the pedestrian is, and the two are merged only at the decoder memory, under the control of a learned admission gate. PACE-Net is built from four named components, which constitute the contributions of this paper.
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+\item \textbf{ROUTE (Routed Operator Unification of Trajectory and Environment).} An adaptive context-memory fusion module in which a selector chooses, for each sample, among three ways of merging scene context with the trajectory memory (identity, additive broadcast and cross-attention), so that the fusion strategy itself is learned (Sec.~\ref{ssec:fusion}).
+\item \textbf{SAGE (Sample-wise Admission Gate for Evidence).} A hard, per-sample gate trained with a straight-through Gumbel-softmax decides whether the scene context is used at all, with the motion-only prediction as an exact fallback (Sec.~\ref{ssec:gate}).
+\item \textbf{MASC (Memory Augmentation with Source-masked Context).} The gated 32-D native scene-context token, built from five IDD-PeD scene labels and the observed occlusion history, is appended to the decoder memory ($15\!\to\!16$ tokens) and masked out of attention when rejected (Sec.~\ref{ssec:memory}).
+\item \textbf{SATIE (Self-Attention Tying in the Encoder).} A selective weight-parameter sharing scheme in which only the self-attention projections $(W_Q,W_K,W_V,W_O)$ of the three encoder layers are tied, reducing the parameter count by $6.07\%$ while all other modules remain layer-specific (Sec.~\ref{ssec:c4}).
+\end{itemize}
+These components are embedded in a dual-pathway architecture with its own design rationale (Sec.~\ref{ssec:rationale}). The original full-input proposal is evaluated in a ten-seed, from-scratch GP6 protocol; this experiment does not establish a predictive advantage for PACE-Net over matched MTN. Subsequent phases are presented as an extension of the research: annotation-only AO configurations and AO-RIDGE use a separately frozen multi-video protocol and are not instances of the full-input PACE-Net. A development-only CRAFT-inspired analysis likewise uses frozen AO-3, not PACE-Net. The evidence therefore evaluates the architecture and records its limitations without reassigning later reduced-input results to the original model. Section~\ref{sec:related} reviews prior work; Section~\ref{sec:method} retains the original detailed architecture; Section~\ref{sec:results} reports the original GP6 evaluation; the extended investigation is reported separately; Section~\ref{sec:ablation} reviews component evidence and explainability; and Section~\ref{sec:limits} discusses limitations and conclusions.
+
+\section{Related Work}\label{sec:related}
+This section traces how pedestrian trajectory prediction has developed, identifies the limitations that remain in unstructured traffic, and states how each proposed component responds to them. The limitations are numbered L1--L5 and are summarised against the contributions in Table~\ref{tab:gaps}.
+
+\subsection{From Social Models to Egocentric Prediction}
+Early learning-based predictors treated a pedestrian as a sequence and modelled interaction between pedestrians. Social LSTM~\citep{alahi2016social} pooled the hidden states of neighbouring pedestrians, Social GAN~\citep{gupta2018socialgan} added adversarial training to produce several plausible futures, Social-STGCNN~\citep{mohamed2020stgcnn} replaced pooling by spatio-temporal graph convolutions, and Trajectron++-style models~\citep{salzmann2020trajectron} extended the generative formulation to heterogeneous agents. These models were developed for a fixed, bird's-eye view in which the positions of all agents are available, and their strength lies in modelling social interaction. They are not designed for an \emph{egocentric} setting, where a vehicle-mounted camera observes a pedestrian whose bounding box is influenced by the vehicle's own motion. Egocentric benchmarks, namely JAAD~\citep{rasouli2017jaad} and PIE~\citep{rasouli2019pie}, therefore added ego-vehicle speed and, later, optical flow as inputs, and PIE introduced a joint intention and trajectory baseline (PIETraj) built on recurrent networks. Surveys of the area~\citep{rasouli2020survey} note that the interaction between vehicle and pedestrian, and not only pedestrian--pedestrian interaction, is what matters for driving.
+
+\textbf{Remaining limitation (L1).} Both families were developed and evaluated on data from structured traffic. When IDD-PeD was released, the error of established predictors on it was markedly higher than on PIE~\citep{iddped2025}, which indicates that cues that suffice under lane discipline, signals and crosswalks are insufficient when pedestrians walk along the carriageway, cross diagonally and hesitate.
+
+\subsection{Transformer and Goal-Conditioned Predictors}
+Attention-based models replaced recurrence to capture longer dependencies. Transformer forecasters for trajectories~\citep{giuliari2021transformer} and socio-temporal transformers such as AgentFormer~\citep{yuan2021agentformer} showed that self-attention is competitive with recurrent models. For egocentric prediction, MTN~\citep{yin2021mtn} used a multimodal transformer over bounding boxes, ego speed and optical flow with a deterministic decoder, and this combination is the strongest purely deterministic baseline reported on IDD-PeD~\citep{iddped2025}. A second line of work reduces uncertainty about the intended destination: endpoint-conditioned prediction~\citep{mangalam2020pecnet}, BiTraP~\citep{yao2021bitrap} with bidirectional goal estimation and SGNet~\citep{wang2022sgnet} with stepwise goal prediction. These stochastic models report the best of several sampled trajectories and obtain much lower errors on IDD-PeD than the deterministic models (Table~\ref{tab:prior})~\citep{iddped2025}, but best-of-$K$ numbers measure the quality of a set of hypotheses rather than of a single committed forecast, and the downstream planner still has to choose among them.
+
+\textbf{Remaining limitation (L2).} Compact deterministic transformers rely on motion evidence alone. When a pedestrian pauses or changes direction, the motion history carries little information about the intended path, and no additional evidence about the \emph{situation} of the pedestrian is available to the model. Goal-conditioned methods address this by sampling several futures, not by supplying more evidence about the scene.
+
+\subsection{Scene Context for Pedestrian Behaviour}
+A natural response is to add scene context. Stacked recurrent models fused several contextual features for action anticipation, PedFormer~\citep{rasouli2022pedformer} modulates cross-modal attention and learns intention and trajectory jointly with gated multitask learning, and the dual-task model of Sharma et al.~\citep{sharma2025dual} fuses pedestrian regions of interest, scene attributes and past trajectories, refines cross-modal features with a progressive denoising attention module, trains with counterfactual manipulation of regions and segmentation maps, and predicts trajectories with a conditional variational autoencoder. These systems show that context helps for crossing intention and trajectory prediction. They also share three properties: context is injected by \emph{image-level features} (regions of interest, segmentation maps) that require an additional perception network; it is injected \emph{unconditionally}, so an uninformative or noisy context influences every sample; and the evaluation is on PIE and JAAD, i.e.\ structured traffic.
+
+\textbf{Remaining limitation (L3).} It is not established how \emph{lightweight, native annotations} such as the intersection type, signalisation, road type, location type, motion direction and occlusion state provided by IDD-PeD can be injected into a compact attention model (i)~without altering the motion representation that is already learned and (ii)~without harming samples for which the context is uninformative. Context that cannot be switched off is a liability precisely in unstructured scenes, where the same label (for example an unsignalised junction) may or may not matter.
+
+\subsection{Adaptive Fusion and Gating}
+Selecting among computations per input has a long history in conditional computation. Hard and soft gates choose experts in sparsely-gated mixtures~\citep{shazeer2017moe}; discrete decisions are made trainable by the Gumbel-softmax relaxation~\citep{jang2017gumbel} and straight-through estimators~\citep{bengio2013ste}; and dynamic multimodal fusion~\citep{xue2022dynmm} chooses among fusion operations for each input of a multimodal model. These ideas have, to the authors' knowledge, not been applied to the fusion of static scene labels with a trajectory memory in egocentric pedestrian prediction, and their benefit when the amount of training data is small is untested; in the present study adaptive fusion adds parameters (Sec.~\ref{ssec:fusion}) without reducing computation, since all candidates are evaluated before one is selected.
+
+\textbf{Remaining limitation (L4).} A fusion mechanism for context needs a guaranteed way to fall back to the motion-only prediction, and it needs to be evaluated under a matched protocol to establish whether the extra flexibility pays off.
+
+\subsection{Parameter Sharing and Compact Models}
+Models for pedestrian prediction are deployed on vehicles with limited memory and are trained on small datasets, so parameter efficiency matters. Sharing weights across layers reduces the parameter count and can regularise training: Universal Transformers~\citep{dehghani2019universal} repeat a single layer and ALBERT~\citep{lan2020albert} shares parameters across all layers. These studies share \emph{whole layers} (or all sub-modules) in large language-understanding models. In a multimodal encoder with two interacting streams, layers play different roles: the self-attention refines the same representation at every depth, whereas the source and cross attention exchange information between streams whose content changes with depth. It is therefore unclear which sub-modules can be tied safely, and sharing everything may harm accuracy, which the ablation study (Sec.~\ref{sec:ablation}) is designed to test.
+
+\textbf{Remaining limitation (L5).} A compact multimodal predictor has no principled way to reduce its parameters, and adding a context pathway increases them further.
+
+\subsection{Recent Egocentric Predictors Without IDD-PeD Results}
+Several recent egocentric predictors are close to the setting of this paper but cannot be placed in Table~\ref{tab:prior}. ENCORE~\citep{rasouli2023encore} proposes a scale- and motion-aware model together with a benchmarking paradigm for egocentric pedestrian trajectory prediction, TrajMamba~\citep{peng2026trajmamba} guides a state-space (Mamba) model with ego-motion, the multi-stage goal-driven network of Wu et al.~\citep{wu2024msgd} predicts goals in stages, and PTINet~\citep{munir2024ptinet} learns pedestrian intent and trajectory jointly from context features. As far as the cited papers state, all of them report results on PIE and JAAD (PTINet additionally on TITAN), and none reports results on IDD-PeD. The pages consulted by the authors link no public implementation for ENCORE, TrajMamba or the multi-stage network, and PTINet's code expects image-derived inputs (keypoints, head orientation, scene and demographic attributes) that the IDD-PeD annotations used here do not provide. These methods are therefore listed in Table~\ref{tab:extra} for completeness but are \emph{not} evaluated: placing numbers from PIE or JAAD next to IDD-PeD results would compare different datasets, and re-implementing them without official code would not reproduce the published models. A fair comparison with them requires released code and an adapter to IDD-PeD, which is left as future work.
+
+\begin{table}[t]
+\centering
+\caption{Additional egocentric predictors identified in the literature and why they are not compared numerically. ``Code'' states whether the consulted paper links an implementation.}
+\label{tab:extra}
+\scriptsize\resizebox{\columnwidth}{!}{%
+\begin{tabular}{p{2.6cm}p{2.1cm}p{1.6cm}p{2.9cm}}
+\toprule
+Method & Datasets reported & Code & Evaluated on IDD-PeD\\
+\midrule
+ENCORE~\citep{rasouli2023encore} & PIE, JAAD & none linked & No (no code, other datasets)\\
+TrajMamba~\citep{peng2026trajmamba} & PIE, JAAD & none linked & No (no code, other datasets)\\
+Multi-stage goal-driven network~\citep{wu2024msgd} & PIE, JAAD & none linked & No (no code, other datasets)\\
+PTINet~\citep{munir2024ptinet} & JAAD, PIE, TITAN & public, needs image-derived inputs & No (inputs unavailable)\\
+PedFormer~\citep{rasouli2022pedformer} & PIE, JAAD & none linked & No (no code, other datasets)\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Positioning of the Present Contributions}
+Table~\ref{tab:gaps} relates each limitation to the component that addresses it. The proposed architecture is deterministic, so that the effect of scene context and of parameter sharing can be isolated from the effect of a stochastic decoder; it is positioned as complementary to goal-conditioned sampling and not as a replacement. Native annotations replace image-level context features (L3), SAGE and the source mask of MASC provide an exact fallback to the motion-only prediction (L3, L4), ROUTE supplies a learned choice of fusion operation to be evaluated under a matched protocol (L4), MASC lets every decoder layer read the context through the attention it already uses (L2, L3), and SATIE offsets the added parameters (L5). Whether these remedies are sufficient is a matter of evidence, which Secs.~\ref{sec:results} and~\ref{sec:ablation} are designed to provide.
+
+\begin{table*}[t]
+\centering
+\caption{Limitations of earlier approaches in unstructured traffic and the proposed components that address them.}
+\label{tab:gaps}
+\scriptsize
+\begin{tabular}{p{0.3cm}p{4.9cm}p{4.4cm}p{5.5cm}}
+\toprule
+ & Limitation of earlier approaches & Where it arises & Proposed response\\
+\midrule
+L1 & Developed on structured-traffic data; performance drops on IDD-PeD & Social models, PIETraj, MTN~\citep{iddped2025} & Evaluation on IDD-PeD with native, unstructured-traffic annotations\\
+L2 & Motion-only evidence is weak when pedestrians hesitate or turn & Deterministic transformers~\citep{yin2021mtn}; goal sampling gives hypotheses, not evidence & Native scene-context token added to the decoder memory (MASC)\\
+L3 & Context needs image-level features and is injected unconditionally & PedFormer, dual-task CVAE model~\citep{rasouli2022pedformer,sharma2025dual} & Native labels; SAGE admission gate with exact fallback through the source mask (MASC)\\
+L4 & Fusion operation is fixed; no fallback; benefit of adaptivity untested & Fixed fusion; dynamic fusion in other domains~\citep{xue2022dynmm} & ROUTE, adaptive fusion, to be compared in a matched factorial design\\
+L5 & Parameter growth; unclear which sub-modules can be tied & Whole-layer sharing~\citep{dehghani2019universal,lan2020albert} & SATIE: sharing of encoder self-attention only ($-6.07\%$)\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Verified literature scope and protocol compatibility}
+The literature review was extended after the original draft. The published IDD-PeD values in Table~\ref{tab:prior} are retained exactly as reported by the benchmark source; they are reference results, not directly matched competitors for the local GP6 split or the later annotation-only official test. Published MTN uses multiple egocentric streams, while BiTraP and SGNet report stochastic or goal-conditioned predictions under their own candidate-selection conventions~\citep{iddped2025,yin2021mtn,yao2021bitrap,wang2022sgnet}. Their split, input, and scoring choices differ from at least one of the experiments reported here.
+
+\begin{table*}[t]
+\centering
+\caption{Protocol-aware positioning of methods added or re-audited in the literature review. A published result is not a matched ranking unless data, inputs, targets, prediction multiplicity, and metric implementation coincide.}
+\label{tab:litcompat}
+\scriptsize\begin{tabular}{p{3.4cm}p{4.0cm}p{4.0cm}p{4.1cm}}
+\toprule
+Method family & Representative references & Typical setting / output & Relation to this study\\
+\midrule
+Egocentric IDD-PeD benchmarks & PIETraj, MTN, BiTraP, SGNet~\citep{iddped2025,rasouli2019pie,yin2021mtn,yao2021bitrap,wang2022sgnet} & Video-derived boxes, ego-motion or optical flow; deterministic or best-of-20 outputs & Published table retained; split, modality, candidate and metric details differ from local GP6 and AO protocols\\
+Image-conditioned pedestrian predictors & PedFormer, dual-task CVAE~\citep{rasouli2022pedformer,sharma2025dual} & Scene imagery, ROI or semantic context; dataset-specific trajectory outputs & Methodological context; not numerically rerun under the frozen annotation-only protocol\\
+Multi-agent / map-based forecasting & Social LSTM, Social GAN, Trajectron++, PECNet, AgentFormer, Y-Net, EigenTrajectory~\citep{alahi2016social,gupta2018socialgan,salzmann2020trajectron,mangalam2020pecnet,yuan2021agentformer,rasouli2020survey} & Fixed-camera or world-coordinate centres, social/map features, often multi-modal ADE/FDE & Task and metric mismatch; no direct rank claim\\
+Adaptive routing and parameter sharing & Dynamic multimodal fusion, sparsely gated experts, Universal Transformer, ALBERT~\citep{xue2022dynmm,shazeer2017moe,dehghani2019universal,lan2020albert} & Conditional routing or cross-layer sharing in other tasks & Establishes that gating/routing/sharing are known mechanisms; PACE-Net is an application/design combination, not a claim to invent those primitives\\
+Explainability and human evaluation & CRAFT; HIVE~\citep{fel2023craft,kim2022hive} & Non-negative activation factorization and human-response evaluation, respectively & Motivates a bounded AO-3 development adaptation and a prospective HIVE-style plan; neither is a validation of PACE-Net semantics or a completed participant study\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The additional review also includes recent egocentric and trajectory-transformer work already discussed in this manuscript~\citep{rasouli2023encore,wu2024msgd,munir2024ptinet,peng2026trajmamba,giuliari2021transformer}. The search was targeted rather than an exhaustive census of all work available in 2026. The novelty audit therefore narrows the claim: the technical contribution is the specified PACE-Net design and its empirical evaluation, while admission gates, dynamic fusion, transformer parameter tying, and activation factorization each have prior methodological antecedents.
+
+\section{Proposed Method}\label{sec:method}
+\subsection{Problem Formulation}
+Given the observed bounding boxes of a pedestrian over $T{=}15$ frames (0.5\,s at 30\,fps), $\mathbf{X}_{obs}\in\mathbb{R}^{15\times4}$ with $\mathbf{x}_t=(x_1,y_1,x_2,y_2)_t$, the ego-vehicle speed $\mathbf{v}\in\mathbb{R}^{15\times1}$, an ego-motion optical-flow descriptor $\mathbf{F}_{ego}\in\mathbb{R}^{28\times64}$ and a pedestrian optical-flow descriptor $\mathbf{F}_{ped}\in\mathbb{R}^{28\times9}$, the task is to predict the future boxes $\hat{\mathbf{Y}}\in\mathbb{R}^{45\times4}$ for the next 1.5\,s. IDD-PeD additionally provides, for every track, five static scene labels $\mathbf{s}=(s_{int},s_{sig},s_{road},s_{loc},s_{dir})$ (intersection type, signalisation, road type, location type, motion direction) and a per-frame occlusion state $\mathbf{o}\in\{0,1,2,3\}^{15}$.
+
+\subsection{Overview and Major Components}
+Fig.~\ref{fig:overall} shows the proposed PACE-Net. The motion inputs are embedded to width $d_{model}{=}32$ (Sec.~\ref{ssec:embed}); a three-layer trajectory encoder produces the trajectory memory $\mathbf{M}_{traj}\in\mathbb{R}^{15\times32}$ (Sec.~\ref{ssec:enc}); a scene-context encoder maps the native IDD-PeD attributes to context tokens and a context vector $\mathbf{c}\in\mathbb{R}^{32}$ (Sec.~\ref{ssec:ctx}); the context is merged into the decoder memory; and a three-layer decoder with three parallel attention sources predicts a residual $\Delta\mathbf{Y}\in\mathbb{R}^{45\times4}$ that is added to the last observed box $\mathbf{x}_T$ repeated 45 times (Sec.~\ref{ssec:dec}).
+
+The design is defined by four major components, each presented in its own subsection with a dedicated figure:
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+\item \textbf{ROUTE}, adaptive context-memory fusion (Sec.~\ref{ssec:fusion}, Fig.~\ref{fig:fusion}, Algorithm~\ref{alg:fusion}): the context is merged with the trajectory memory by one of three fusion operations (identity, additive, cross-attention) chosen per sample by a learned selector.
+\item \textbf{SAGE}, the admission gating mechanism (Sec.~\ref{ssec:gate}, Fig.~\ref{fig:sage}, Algorithm~\ref{alg:gate}): a hard, per-sample gate decides whether the context enters the decoder at all.
+\item \textbf{MASC}, memory augmentation (Sec.~\ref{ssec:memory}, Fig.~\ref{fig:masc}, Algorithm~\ref{alg:gate}): the gated context token is appended to the trajectory memory ($15\to16$ tokens) and exposed to the decoder through a source mask.
+\item \textbf{SATIE}, selective weight-parameter sharing (Sec.~\ref{ssec:c4}, Fig.~\ref{fig:sharing}, Algorithm~\ref{alg:share}): only the encoder self-attention projections are tied across layers.
+\end{enumerate}
+ROUTE, and SAGE with MASC, are two alternative ways of integrating context; both were implemented and evaluated, and the final selected configuration (Sec.~\ref{sec:results}) uses SAGE and MASC together with SATIE. Removing the context pathway and the four components leaves a motion-only configuration (133,700 parameters) that serves as the baseline in the experiments.
+
+\begin{figure}[t]
+\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/pace_overall_architecture.png}
+\caption{Overall architecture of the proposed PACE-Net. Observed boxes and ego speed are embedded to $15{\times}32$ and processed by the three-layer trajectory encoder; the ego-flow and pedestrian-flow embeddings ($28{\times}32$) are consumed by the decoder through attention (Fig.~\ref{fig:decoder}). The five IDD-PeD scene labels and the observed occlusion are encoded into a 32-D context vector, a hard admission gate selects whether the token $\tilde{\mathbf{C}}$ is appended to the memory ($15{\to}16$ tokens), and the decoder output $\Delta\mathbf{Y}$ is added to the last observed box $\mathbf{x}_T$.}
+\label{fig:overall}
+\end{figure}
+
+\subsection{Design Rationale}\label{ssec:rationale}
+The architecture is organised around five design principles, each of which addresses one of the challenges identified in Sec.~\ref{sec:intro}.
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+\item \textbf{Separation of motion and context.} Motion evidence (boxes, speed, optical flow) is dynamic and changes at every frame, whereas scene attributes are static for a track. The two are therefore processed in separate pathways and are not mixed inside the encoder, so that the learned motion representation is left undisturbed by the context.
+\item \textbf{Late fusion through the decoder memory.} The context pathway outputs a single token that is appended to the memory read by the decoder. Fusion at the memory costs only 5,442 additional parameters (4.07\% of the motion-only configuration) and lets every decoder layer query the context through the same attention mechanism that it uses for motion.
+\item \textbf{Conditional admission with a guaranteed fallback.} Scene attributes are informative for some samples and not for others. A hard per-sample gate admits or rejects the token, and rejection removes the token from attention through the source mask, so the decoder then computes exactly what it would compute without context; the context branch can only be used or ignored, never forced.
+\item \textbf{Native, interpretable context.} The context pathway consumes the attributes that IDD-PeD already annotates per track (Sec.~\ref{ssec:ctx}) instead of image-level features, which avoids an additional perception network and keeps each input interpretable.
+\item \textbf{Selective redundancy removal.} The three encoder layers repeat the same self-attention computation, so only the self-attention projections are shared (Sec.~\ref{ssec:c4}). Source attention, cross attention, feed-forward networks and the decoder serve different roles at different depths and are kept layer-specific.
+\end{enumerate}
+
+\subsection{Multimodal Input Embedding}\label{ssec:embed}
+Each modality is mapped to $d_{model}{=}32$ by a learned linear embedding, giving $\mathbb{R}^{15\times32}$ for boxes and speed and $\mathbb{R}^{28\times32}$ for the two flow streams (the first row of Fig.~\ref{fig:overall}). The trajectory embedding is followed by positional encoding. The ego and pedestrian flow descriptors use $8{\times}8{=}64$ and $3{\times}3{=}9$ spatial patches respectively, each with two flow channels.
+
+\begin{figure}[t]\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/dataset_flow_inputs_supervisor_v3.png}
+\caption{Computed Farneback flow vectors on an adjacent real GP6 frame pair, shown globally and within the annotation-defined pedestrian box. This image-based flow visualisation is illustrative and is not an additional model input, attribution map or substitute for the saved E1 flow descriptors.}
+\label{fig:datasetflow}
+\end{figure}
+
+\subsection{Dual-Stream Trajectory Encoder}\label{ssec:enc}
+The motion pathway adopts the dual-stream attention block introduced in MTN~\citep{yin2021mtn}. The encoder has $N{=}3$ layers, $h{=}4$ heads, $d_{ff}{=}128$ and dropout $0.1$, and keeps two streams, a trajectory stream $\mathbf{x}$ and a speed-token stream $\mathbf{m}$, both in $\mathbb{R}^{15\times32}$ (Fig.~\ref{fig:encoder}). Layer $l$ computes
+\begin{align}
+\mathbf{x}' &= \mathbf{x}^{(l-1)} + \operatorname{Drop}\big(\operatorname{MHA}_{self}(\operatorname{LN}(\mathbf{x}^{(l-1)}))\big),\\
+\mathbf{m}' &= \mathbf{m}^{(l-1)} + \operatorname{Drop}\big(\operatorname{MHA}_{src}(\operatorname{LN}(\mathbf{m}^{(l-1)}),\mathbf{x}')\big),\\
+\mathbf{x}'' &= \mathbf{x}' + \operatorname{Drop}\big(\operatorname{MHA}_{cross}(\operatorname{LN}(\mathbf{x}'),\mathbf{m}')\big),
+\end{align}
+followed by feed-forward residual blocks that produce $(\mathbf{x}^{(l)},\mathbf{m}^{(l)})$. Source attention lets the speed stream read the trajectory, and cross attention lets the trajectory stream read the speed. The output of the last layer is the trajectory memory $\mathbf{M}_{traj}=\mathbf{x}^{(3)}\in\mathbb{R}^{15\times32}$.
+
+\begin{figure}[t]
+\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/module_encoder_layer.png}
+\caption{Dual-stream trajectory encoder layer with shared self-attention. (a)~Layer $l$ updates a trajectory stream $\mathbf{x}$ and a speed stream $\mathbf{m}$ ($15{\times}32$ each) in four steps: self-attention on $\mathbf{x}$ (the module shared across layers, green), source attention in which $\mathbf{m}$ reads the updated trajectory $\mathbf{x}'$, cross attention in which $\mathbf{x}'$ reads the updated speed $\mathbf{m}'$ (both layer-specific, orange), and feed-forward residual blocks. Every sub-layer uses pre-layer-normalisation and a residual connection. (b)~Internal structure of every attention block: query, key and value projections, four heads ($d_k{=}8$), scaled dot-product attention with optional mask, head concatenation and output projection.}
+\label{fig:encoder}
+\end{figure}
+
+\subsection{Native Scene-Context Encoding Module}\label{ssec:ctx}
+\paragraph{Motivation.} Box and flow history cannot tell whether a pedestrian is at a signalised junction or on an open road. IDD-PeD already annotates such attributes per track, so the proposed model uses them directly, without an additional perception model.
+
+\paragraph{Encoder.} Each categorical field $s_k$, $k\in\{int,sig,road,loc,dir\}$, is embedded into $\mathbb{R}^{16}$ with a learnable table $E_k$ (Fig.~\ref{fig:context}). The observed occlusion sequence is embedded (4 states $\to$16) and mean-pooled over the 15 frames. The six 16-D vectors are concatenated ($6{\times}16{=}96$) and passed through a small MLP:
+\begin{align}
+\mathbf{u} &= \big[E_{int}(s_{int});\dots;E_{dir}(s_{dir});\ \tfrac1{15}\textstyle\sum_{t}E_{occ}(o_t)\big]\in\mathbb{R}^{96},\\
+\mathbf{c} &= W_2\,\operatorname{Drop}\big(\mathrm{GELU}(W_1\,\operatorname{LN}(\mathbf{u})+b_1)\big)+b_2\in\mathbb{R}^{32},
+\end{align}
+with $W_1\in\mathbb{R}^{32\times96}$ (Fig.~\ref{fig:context}) and $W_2\in\mathbb{R}^{32\times32}$. The context encoder has 4,816 parameters. The fusion variant (Sec.~\ref{ssec:fusion}) additionally keeps the six 16-D vectors as separate tokens, projected to $\mathbb{R}^{6\times32}$ by a shared $16\to32$ layer. Only information available by the end of the observation window is used; time of day is deliberately excluded because it is not an annotated per-track attribute.
+
+\begin{figure}[t]
+\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/module_context_encoder.png}
+\caption{Native scene-context encoding module. Five categorical IDD-PeD labels (with vocabulary sizes 7, 5, 5, 5 and 3, each including an ``unknown'' value) and the 15-frame occlusion sequence (4 states, mean-pooled over time) are embedded to 16-D. The global branch concatenates the six vectors (96-D) and applies layer normalisation and a two-layer MLP to give the context vector $\mathbf{c}\in\mathbb{R}^{32}$ (4,816 parameters in total); the token branch, used only by the adaptive-fusion model, projects the six vectors to context tokens $\mathbf{C}\in\mathbb{R}^{6\times32}$.}
+\label{fig:context}
+\end{figure}
+
+\subsection{ROUTE: Routed Operator Unification of Trajectory and Environment}\label{ssec:fusion}
+\paragraph{Motivation.} A fixed way of combining context with motion memory cannot suit every pedestrian: for some samples the memory alone suffices, for others a broadcast scene summary helps, and for others the memory should actively query individual scene attributes. ROUTE (Routed Operator Unification of Trajectory and Environment) lets the model choose, per sample, how the context is merged with the trajectory memory, in the spirit of dynamic multimodal fusion~\citep{xue2022dynmm}.
+
+\paragraph{Mechanism.} Let $\mathbf{C}\in\mathbb{R}^{6\times32}$ be the six context tokens and $\mathbf{c}\in\mathbb{R}^{32}$ the global context vector (Sec.~\ref{ssec:ctx}). Three candidate fusions of the trajectory memory are formed (Fig.~\ref{fig:fusion}):
+\begin{align}
+\mathbf{O}_1&=\mathbf{M}_{traj}, \quad\text{(identity)}\\
+\mathbf{O}_2&=\operatorname{LN}\big(\mathbf{M}_{traj}+\mathbf{1}\,\mathbf{c}^\top\big), \quad\text{(additive)}\\
+\mathbf{Z}&=\operatorname{LN}\big(\mathbf{M}_{traj}+\operatorname{MHA}(\mathbf{M}_{traj},\mathbf{C},\mathbf{C})\big),\\
+\mathbf{O}_3&=\operatorname{LN}\big(\mathbf{Z}+\operatorname{FFN}(\mathbf{Z})\big). \quad\text{(cross-attention)}
+\end{align}
+A selector
+\begin{equation}\boldsymbol{\ell}=W_{s2}\,\mathrm{GELU}\big(W_{s1}[\bar{\mathbf{M}}_{traj};\mathbf{c}]\big)\in\mathbb{R}^{3}\end{equation}
+with $W_{s1}\in\mathbb{R}^{32\times64}$ and mean-pooled memory $\bar{\mathbf{M}}_{traj}$ produces one-hot weights $\mathbf{w}$ (hard straight-through Gumbel-softmax in training, $\arg\max$ at inference), and the fused memory $\mathbf{M}_f=\sum_{i=1}^{3}w_i\mathbf{O}_i\in\mathbb{R}^{15\times32}$ replaces $\mathbf{M}_{traj}$ in the decoder (Algorithm~\ref{alg:fusion}). Compared with the motion-only configuration the module adds 20,307 parameters, and all three candidates are computed before selection, so it does not reduce computation.
+
+\begin{figure}[t]
+\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/module_route_fusion.png}
+\caption{ROUTE, the adaptive context-memory fusion module (\textbf{1}). Three fusion operators act on the trajectory memory: identity (branch~1), additive broadcast of the global context followed by layer normalisation (branch~2), and cross-attention onto the six context tokens with a feed-forward block (branch~3). A selector gate on the pooled memory and the global context produces a one-hot weight vector $\mathbf{w}$ (straight-through Gumbel-softmax in training, $\arg\max$ at inference); the weighted sum $\mathbf{M}_f$ replaces the memory read by the decoder.}
+\label{fig:fusion}
+\end{figure}
+
+\subsubsection*{Algorithm: ROUTE: adaptive context-memory fusion (forward pass)}
+\begin{enumerate}
+\item \textbf{Input:} trajectory memory $\mathbf{M}_{traj}\in\mathbb{R}^{15\times32}$, context tokens $\mathbf{C}\in\mathbb{R}^{6\times32}$, global context $\mathbf{c}\in\mathbb{R}^{32}$, mode $\in\{\text{train},\text{eval}\}$
+\item \textbf{Output:} fused memory $\mathbf{M}_f\in\mathbb{R}^{15\times32}$
+\item  $\mathbf{O}_1\gets\mathbf{M}_{traj}$
+\item  $\mathbf{O}_2\gets\operatorname{LN}(\mathbf{M}_{traj}+\mathbf{1}\mathbf{c}^\top)$
+\item  $\mathbf{Z}\gets\operatorname{LN}(\mathbf{M}_{traj}+\operatorname{Drop}(\operatorname{MHA}(\mathbf{M}_{traj},\mathbf{C},\mathbf{C})))$
+\item  $\mathbf{O}_3\gets\operatorname{LN}(\mathbf{Z}+\operatorname{Drop}(\operatorname{FFN}(\mathbf{Z})))$
+\item  $\boldsymbol{\ell}\gets W_{s2}\,\mathrm{GELU}(W_{s1}[\mathrm{mean}(\mathbf{M}_{traj});\mathbf{c}])$
+\item If{mode $=$ train}
+  \item  $\mathbf{w}\gets$ one-hot(GumbelSoftmax$(\boldsymbol{\ell})$) with straight-through gradient
+\item Else
+  \item  $\mathbf{w}\gets$ one-hot$(\arg\max\boldsymbol{\ell})$
+\item End if
+\item  Return $\sum_{i=1}^{3}w_i\,\mathbf{O}_i$
+\end{enumerate}
+
+\subsection{SAGE: Sample-wise Admission Gate for Evidence}\label{ssec:gate}
+\paragraph{Motivation.} Context is not equally informative for every sample, and an uninformative token can distract the decoder. The gate gives the model an explicit, per-sample choice to use or ignore the context, with the motion-only prediction as a guaranteed fallback.
+
+\paragraph{Mechanism.} The gate observes the context vector and the current motion state $\mathbf{x}_T$ (Fig.~\ref{fig:sage}):
+\begin{align}
+\boldsymbol{\ell}&=W_{g2}\,\mathrm{GELU}\big(W_{g1}[\mathbf{c};\mathbf{x}_T]+b_{g1}\big)+b_{g2}\in\mathbb{R}^{2},\\
+g&=\begin{cases}\text{one-hot}(\mathrm{GumbelSoftmax}(\boldsymbol{\ell}))_2 & \text{training},\\ \arg\max\boldsymbol{\ell} & \text{evaluation},\end{cases}
+\end{align}
+with $W_{g1}\in\mathbb{R}^{16\times36}$ and $W_{g2}\in\mathbb{R}^{2\times16}$ (626 parameters). The hard straight-through Gumbel-softmax~\citep{jang2017gumbel,bengio2013ste} makes the forward pass discrete while gradients flow through the soft relaxation, so the decision can be learned end to end. The gated token is $\tilde{\mathbf{c}}=g\,\mathbf{c}$.
+
+\begin{figure}[t]
+\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/module_sage_supervisor_v3.png}
+\caption{SAGE admission gate. The context vector and last observed box form a 36-D input to a two-layer MLP (626 parameters). A hard decision $g\in\{0,1\}$ is produced with straight-through Gumbel-softmax in training and $\arg\max$ at evaluation.}
+\label{fig:sage}
+\end{figure}
+
+\subsection{MASC: Memory Augmentation with Source-masked Context}\label{ssec:memory}
+The gated token is appended to the trajectory memory after the encoder (Fig.~\ref{fig:masc}):
+\begin{equation}
+\mathbf{M}=\big[\mathbf{M}_{traj};\ g\,\mathbf{c}\big]+\mathbf{m}_L\in\mathbb{R}^{16\times32},\qquad \boldsymbol{\mu}=[\underbrace{1,\dots,1}_{15},\ g],
+\end{equation}
+where $\mathbf{m}_L$ is the last speed token and $\boldsymbol{\mu}$ is the decoder source mask. When $g{=}0$ the extra token receives \emph{zero attention weight}, so the decoder output equals the output obtained from the 15 motion tokens alone. The context encoder and gate add only 5,442 parameters (4.07\% of the motion-only configuration), and every decoder layer reads the context through the same memory attention it already uses for motion. Algorithm~\ref{alg:gate} summarises the gating and augmentation steps.
+
+\begin{figure}[t]\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/module_masc_supervisor_v2.png}
+\caption{MASC memory augmentation. The gated context is appended to the 15-token trajectory memory, speed bias is added, and the source mask controls the added key. A rejected context token receives zero decoder attention weight.}
+\label{fig:masc}
+\end{figure}
+
+\subsubsection*{Algorithm: SAGE admission gating and MASC memory augmentation}
+\begin{enumerate}
+\item \textbf{Input:} motion inputs $(\mathbf{X}_{obs},\mathbf{v},\mathbf{F}_{ego},\mathbf{F}_{ped})$, scene labels $\mathbf{s}$, occlusion $\mathbf{o}$, mode
+\item \textbf{Output:} prediction $\hat{\mathbf{Y}}\in\mathbb{R}^{45\times4}$
+\item  $(\mathbf{M}_{traj},\mathbf{m}_L)\gets\mathrm{Encoder}(\mathbf{X}_{obs},\mathbf{v})$ \textit{Note:}{Alg.~\ref{alg:share}}
+\item  $\mathbf{c}\gets\mathrm{ContextEncoder}(\mathbf{s},\mathbf{o})$ \textit{Note:}{$\mathbb{R}^{32}$}
+\item  $\boldsymbol{\ell}\gets W_{g2}\,\mathrm{GELU}(W_{g1}[\mathbf{c};\mathbf{x}_T])$
+\item If{mode $=$ train} $g\gets$ hard Gumbel-softmax$(\boldsymbol{\ell})$ \textbf{else} $g\gets\arg\max\boldsymbol{\ell}$ \item End if
+\item  $\mathbf{M}\gets[\mathbf{M}_{traj};\,g\,\mathbf{c}]+\mathbf{m}_L$ \textit{Note:}{$16\times32$}
+\item  $\boldsymbol{\mu}\gets[\mathbf{1}_{15},\,g]$ \textit{Note:}{source mask}
+\item  $\Delta\mathbf{Y}\gets\mathrm{Decoder}(\mathbf{M},\boldsymbol{\mu},\mathbf{F}_{ego},\mathbf{F}_{ped})$
+\item  Return $\hat{\mathbf{Y}}\gets\Delta\mathbf{Y}+\mathbf{x}_T\mathbf{1}^\top$
+\end{enumerate}
+
+\subsection{SATIE: Self-Attention Tying in the Encoder}\label{ssec:c4}
+\paragraph{Motivation.} Cross-layer sharing~\citep{dehghani2019universal,lan2020albert} lowers the parameter count and can regularise training on small data, which is relevant here because the amount of IDD-PeD data used in the experiments is small. Sharing entire layers may be harmful when layers play different roles, so the question addressed is which sub-modules can be tied safely.
+
+\paragraph{Strategy.} The encoder self-attention repeatedly refines the same trajectory representation, whereas source and cross attention exchange information between two streams whose content changes with depth. Sharing therefore ties only the four self-attention projections,
+\begin{equation}
+W^{(l)}_{Q,K,V,O}\equiv W^{\star}_{Q,K,V,O},\qquad l=1,2,3,
+\end{equation}
+by aliasing one module in all three layers (Fig.~\ref{fig:sharing}, Algorithm~\ref{alg:share}). Layer norms, source and cross attention, feed-forward networks and the whole decoder keep their own weights. One attention module has $4\,(32\cdot32+32)=4{,}224$ parameters, so independent layers use $3\times4{,}224=12{,}672$ and shared layers $4{,}224$, a saving of $8{,}448$ parameters (PACE-Net without SATIE: $139{,}142$; PACE-Net: $130{,}694$; $-6.07\%$). The tied tensors were verified to have identical object identity and data pointers, and the optimiser receives each shared tensor once. Because the gradient of the shared module is the sum of the three layers' gradients, it is trained by all layers. Sharing reduces parameters and checkpoint size but \emph{not} FLOPs, since the three self-attention calls are still executed.
+
+\begin{figure}[t]
+\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/module_satie.png}
+\caption{SATIE, selective weight-parameter sharing (\textbf{4}). (a)~Independent encoder: each of the three layers owns a self-attention module $\theta_l=(W_Q,W_K,W_V,W_O)$ (12,672 parameters in total). (b)~Proposed: one module $\theta^{\star}$ (4,224 parameters) is aliased in all three layers and receives the summed gradients; source attention, cross attention, feed-forward networks, layer norms and the decoder remain layer-specific. The total parameter count falls from 139,142 to 130,694 ($-6.07\%$) while FLOPs are unchanged.}
+\label{fig:sharing}
+\end{figure}
+
+\subsubsection*{Algorithm: SATIE: encoder with selective self-attention sharing}
+\begin{enumerate}
+\item \textbf{Input:} embedded trajectory $\mathbf{x}^{(0)}$, speed tokens $\mathbf{m}^{(0)}\in\mathbb{R}^{15\times32}$; layers $N{=}3$
+\item \textbf{Output:} trajectory memory $\mathbf{M}_{traj}$, speed stream $\mathbf{m}^{(N)}$
+\item  \textbf{construct:} $\mathrm{SA}^{\star}\gets\operatorname{MHA}(h{=}4,d{=}32)$ \textit{Note:}{single instance, 4,224 params}
+\item For{$l=1$ \textbf{to} $N$}
+  \item  $\mathrm{SA}^{(l)}\gets\mathrm{SA}^{\star}$ \textit{Note:}{alias, no copy}
+  \item  $\mathrm{SRC}^{(l)},\mathrm{CRS}^{(l)},\mathrm{FFN}^{(l)},\mathrm{LN}^{(l)}\gets$ new layer-specific modules
+\item End for
+\item For{$l=1$ \textbf{to} $N$}
+  \item  $\mathbf{x}'\gets\mathbf{x}^{(l-1)}+\operatorname{Drop}(\mathrm{SA}^{\star}(\operatorname{LN}(\mathbf{x}^{(l-1)})))$
+  \item  $\mathbf{m}'\gets\mathbf{m}^{(l-1)}+\operatorname{Drop}(\mathrm{SRC}^{(l)}(\operatorname{LN}(\mathbf{m}^{(l-1)}),\mathbf{x}'))$
+  \item  $\mathbf{x}''\gets\mathbf{x}'+\operatorname{Drop}(\mathrm{CRS}^{(l)}(\operatorname{LN}(\mathbf{x}'),\mathbf{m}'))$
+  \item  $(\mathbf{x}^{(l)},\mathbf{m}^{(l)})\gets\mathrm{FFN}^{(l)}\text{-residual blocks}(\mathbf{x}'',\mathbf{m}')$
+\item End for
+\item  Return $\mathbf{x}^{(N)},\mathbf{m}^{(N)}$ \textit{Note:}{gradients of $\mathrm{SA}^{\star}$ sum over layers}
+\end{enumerate}
+
+\subsection{Decoder and Trajectory Prediction}\label{ssec:dec}
+Each of the three decoder layers updates its query $Q^{(\ell)}\in\mathbb{R}^{45\times32}$ through three parallel attention branches whose outputs are summed (Fig.~\ref{fig:decoder}):
+\begin{multline}
+Q^{(\ell+1)}=\operatorname{FFN}\!\Big(A_M(Q^{(\ell)},\mathbf{M})+A_E(Q^{(\ell)},\mathbf{F}_{ego})\\+A_P(Q^{(\ell)},\mathbf{F}_{ped})\Big),
+\end{multline}
+with $d_{ff}{=}128$. The decoder has no self-attention. A linear head maps the last query to residual offsets $\Delta\mathbf{Y}\in\mathbb{R}^{45\times4}$, and the prediction is $\hat{\mathbf{Y}}=\Delta\mathbf{Y}+\mathbf{x}_T\mathbf{1}^\top$, i.e.\ a residual around constant-position extrapolation (Fig.~\ref{fig:overall}).
+
+\begin{figure}[t]
+\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/module_decoder_attention.png}
+\caption{Decoder layer with three parallel attention sources: the augmented memory ($16{\times}32$), the ego-motion flow and the pedestrian flow (each $28{\times}32$), followed by a feed-forward network ($d_{ff}=128$).}
+\label{fig:decoder}
+\end{figure}
+
+\subsection{Variants and Training}
+\paragraph{Model variants.} Table~\ref{tab:budget} lists the models studied. PACE-Net without SATIE integrates context through the admission-gated, memory-augmented token without sharing; PACE-Net adds selective weight-parameter sharing and is the proposed final configuration. PACE-Net with ROUTE replaces the gated token with adaptive context-memory fusion (Sec.~\ref{ssec:fusion}), and PACE-Net with ROUTE and SATIE adds sharing to it. The adaptive-fusion models serve as the alternative realisation of the same design and are evaluated under the same protocol (Sec.~\ref{sec:ablation}).
+
+\begin{table}[t]
+\centering
+\caption{Models studied and their exact parameter counts (measured by instantiating each model).}
+\label{tab:budget}
+\scriptsize
+\begin{tabular}{p{5.6cm}r}
+\toprule
+Model & Parameters\\
+\midrule
+MTN (baseline) & 133,700\\
+PACE-Net without SATIE & 139,142\\
+PACE-Net (proposed) & 130,694\\
+PACE-Net with ROUTE & 154,007\\
+PACE-Net with ROUTE and SATIE & 145,559\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Training.} All modules are randomly initialised from the run seed; no pretrained checkpoint is loaded. Training uses the Adam optimiser~\citep{kingma2015adam} (learning rate $10^{-3}$, batch size 8) with an MSE loss between predicted and true 45-step boxes, a maximum of 50 epochs and early stopping on validation error (Sec.~\ref{sec:results}). No auxiliary loss is used.
+
+\subsection{Separate annotation-only follow-up configurations}
+The later Phases 5--6 ask a different question from the original PACE-Net experiment: how far can future boxes be predicted from the annotated box history alone, across more videos, when image and context availability cannot be guaranteed? These configurations are not replacements for PACE-Net and do not use its ego-speed, optical-flow, scene-label, occlusion, or decoder-source branches. They receive only the first 15 annotated absolute-pixel $xyxy$ boxes; no raw images are read.
+
+For this follow-up, AO-1 is a bbox-only transformer with a constant-position residual anchor; AO-2 uses the matched bbox-only architecture with a constant-velocity anchor; AO-3 ties AO-2's encoder self-attention $W_Q,W_K,W_V,W_O$ across its three layers, leaving the remaining blocks layer-specific. The confirmation versions have 76,804 unique parameters for AO-1/AO-2 and 68,356 for AO-3. A separate deterministic AO-RIDGE fit uses 64 standardized inputs (60 relative normalized observed coordinates and the last normalized box) and predicts the 180-coordinate normalized future residual relative to CV. Its frozen $\alpha=100$ was chosen on the fixed GP7 development validation set. AO-4 context was not run because prediction-time label availability was inconsistent across the selected videos.
+
+The annotation-only trajectory transform and official-test metric implementation must be kept distinct from the original GP6 full-input evaluation. Original GP6 and Phase 6A centre errors average squared error over the two centre coordinates, as defined in the local evaluation implementation. The corrected Phase 6B evaluator instead defines C-MSE as the mean squared Euclidean centre displacement $\mathrm{mean}(\Delta x^2+\Delta y^2)$ and CF-MSE as the final-step squared Euclidean displacement. Thus Phase 6B C-MSE/CF-MSE are twice the coordinate-averaged convention when computed on identical predictions; the paper preserves each experiment's native metrics and never pools these values into one ranking.
+
+\section{Experiments}\label{sec:results}
+
+\subsection{Dataset}
+The evaluation uses IDD-PeD~\citep{iddped2025}, a pedestrian dataset recorded in unstructured Indian traffic. It contains over 5,000 annotated pedestrians in continuous videos of 45\,s to 10\,min, a median ego speed of 30\,km/h, day and night scenes, per-track behavioural, scene and location annotations, and occlusion labels following the PIE convention. Compared with PIE and JAAD, pedestrians interact with dense traffic without lane discipline and signalisation is often absent, so motion-only trajectory predictors degrade strongly~\citep{iddped2025}. The official protocol uses a 70/30 train/test split, an observation window of 0.5\,s and a prediction horizon of 1.5\,s.
+
+\subsection{Evaluation Metrics and Implementation Details}
+All errors are in squared pixels. For predicted boxes $\hat{\mathbf{Y}}$ and ground truth $\mathbf{Y}$ over $H{=}45$ steps, with $\mathbf{c}_t$ the box centre,
+\begin{align}
+\mathrm{MSE}&=\tfrac1{4H}\textstyle\sum_{t=1}^{H}\|\hat{\mathbf{y}}_t-\mathbf{y}_t\|_2^2,\\
+\mathrm{C\text{-}MSE}&=\tfrac1{2H}\textstyle\sum_{t=1}^{H}\|\hat{\mathbf{c}}_t-\mathbf{c}_t\|_2^2,\\
+\mathrm{CF\text{-}MSE}&=\tfrac12\|\hat{\mathbf{c}}_H-\mathbf{c}_H\|_2^2,
+\end{align}
+where C-MSE is the centre MSE over all steps and CF-MSE the centre error at the final step (1.5\,s). The normalisation follows the evaluation routine of the implementation, which is identical for all models. The official IDD-PeD evaluation script reports MSE and C-MSE; CF-MSE is an explicit extension of it in the present implementation.
+
+\paragraph{Leakage-free protocol.} The official MTN checkpoint was trained on the official training sets of IDD-PeD, which include all videos of \texttt{gp\_set\_0006}. Any model initialised from it and evaluated on a video of that set would therefore be evaluated on data seen in pre-training. All models in this study are consequently trained \emph{from scratch}, including the MTN baseline, with a video-level split inside \texttt{gp\_set\_0006}: training on \texttt{gp\_set\_0006\_vid\_0002} (212 windows), validation on \texttt{gp\_set\_0006\_vid\_0001} (43 windows ending before frame 4000) and testing on \texttt{gp\_set\_0006\_vid\_0003} (217 windows from 24 pedestrian tracks). A window consists of 60 consecutive frames (15 observed, 45 predicted) with a fixed stride of 30 frames, so that adjacent windows overlap by at most 50\%. The split rule was fixed before any flow computation or model execution; no video appears in more than one role. Optical flow is computed with the CPU Farneb\"ack method~\citep{farneback2003} with one fixed configuration, input normalisation statistics are computed on the training windows only, and training uses the Adam optimiser with learning rate $10^{-3}$, batch size 8, an unweighted box MSE loss, a maximum of 50 epochs, and early stopping with patience 10 on the validation MSE; the checkpoint with the lowest validation error is evaluated once on the test set. Ten random seeds (20260928--20260937) are used for every model. All models see the same data, flow cache and training recipe, so that differences can be attributed to the architecture and the seed.
+
+\subsection{Model Sizes}
+Table~\ref{tab:budget} lists the number of trainable parameters of the evaluated models, obtained by instantiating each model. SATIE reduces the number of parameters of the encoder self-attention from 12,672 to 4,224 (a saving of 8,448). Its computation is unchanged: the encoder self-attention costs 227,520 multiply--accumulate operations per sample (75,840 per layer) with or without sharing, because the three self-attention calls are still executed.
+
+
+\subsection{Quantitative Results}
+The five-model from-scratch comparison was completed under the frozen local GP6 protocol. Table~\ref{tab:e1results} reports all ten-seed means and sample standard deviations from the held-out video, alongside the deterministic constant-position and constant-velocity baselines. MSE and centre metrics use the original local coordinate-average convention. The selected PACE-Net (SAGE+MASC+SATIE) did not outperform the MTN mean, and its difference from PACE-Net without SATIE was negligible relative to seed variation.
+
+\begin{table*}[t]
+\centering
+\caption{Original full-input GP6 test results (217 windows; 10 seeds for trained models). Local C-MSE and CF-MSE average squared error over the two centre coordinates; values are not directly interchangeable with Phase 6B Euclidean-centre metrics.}
+\label{tab:e1results}
+\scriptsize\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Model & Runs & Parameters & MSE (px$^2$) & C-MSE (px$^2$) & CF-MSE (px$^2$)\\
+\midrule
+Constant position & 1 & 0 & 4696.977 & 4597.240 & 13682.456\\
+Constant velocity (last-three-observation formula) & 1 & 0 & 1496.018 & 655.571 & 1948.649\\
+MTN & 10 & 133700 & $3265.529\pm1159.104$ & $3033.020\pm1150.259$ & $6043.769\pm2520.717$\\
+PACE-Net without SATIE (SAGE+MASC) & 10 & 139142 & $4200.780\pm2124.625$ & $3969.734\pm2068.107$ & $7560.104\pm3110.173$\\
+PACE-Net (SAGE+MASC+SATIE) & 10 & 130694 & $4221.713\pm2406.945$ & $3954.004\pm2384.442$ & $7330.912\pm3897.228$\\
+PACE-Net with ROUTE & 10 & 154007 & $5249.691\pm3392.134$ & $4951.514\pm3226.022$ & $8328.733\pm4278.946$\\
+PACE-Net with ROUTE and SATIE & 10 & 145559 & $4191.841\pm3167.571$ & $3921.489\pm2964.277$ & $7147.625\pm4536.315$\\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure}[t]\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/e1_results_dashboard_supervisor_v2.png}
+\caption{Canonical full-input GP6 E1 results: MSE, C-MSE and CF-MSE with ten-seed variability, seed-wise MSE, prediction-horizon error and SAGE admission rate. This single-video protocol is separate from the annotation-only Phase 6B test.}
+\label{fig:e1dashboard}
+\end{figure}
+
+Only H1 and H2 were designated confirmatory and were adjusted by Holm's method across two planned tests. H1, PACE-Net without SATIE minus MTN, had mean delta $+935.251$ px$^2$, 95\% paired $t$ interval $[-736.378,2606.880]$, unadjusted $p=0.237$ and Holm-adjusted $p=0.475$; the PACE-Net variant had lower MSE in only two of ten seed pairs. H2, selected PACE-Net minus PACE-Net without SATIE, had mean delta $+20.932$ px$^2$, interval $[-534.733,576.597]$, $p=0.934$ (Holm $p=0.934$), and the selected model won five of ten seeds. Neither planned contrast establishes a reliable accuracy benefit. Since the test is one video with 24 tracks and overlapping windows, even the 10,000-resample track-cluster interval is within-video exploratory evidence, not cross-video inference. The trained-from-scratch protocol avoids pretraining leakage; no test result from a checkpoint trained on the official GP6 split is reported.
+
+The original CPU efficiency comparison used an Intel i5-8365U, four threads, 50 warm-up calls and 500 timed iterations. Table~\ref{tab:e1runtime} reports the verified median latency and measured parameter counts. Earlier whole-model THOP MAC counts were withdrawn because shared-module hook registration double-counted SATIE projections; only the analytic encoder-attention MAC count is retained, and it is identical for tied and untied variants because all three attention calls still execute.
+
+\begin{table}[t]\centering\scriptsize
+\caption{Original PACE-Net family CPU timing. Median latency in ms; encoder self-attention MACs are analytic and are not whole-model operation counts.}
+\label{tab:e1runtime}
+\begin{tabular}{lrrrr}\toprule Model & Params & B1 ms & B8 ms & Enc. MAC\\\midrule
+MTN & 133700 & 50.685 & 83.910 & 227520\\
+PACE-Net without SATIE & 139142 & 53.849 & 88.005 & 227520\\
+PACE-Net (SATIE) & 130694 & 57.562 & 95.039 & 227520\\
+PACE-Net with ROUTE & 154007 & 56.744 & 88.499 & 227520\\
+ROUTE+SATIE & 145559 & 53.154 & 88.129 & 227520\\\bottomrule\end{tabular}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/e1_efficiency_latency_supervisor_v2.png}
+\caption{Full-input GP6 experiment parameter efficiency and frozen-checkpoint CPU timing. Timing uses the measured E7 summary on one Intel i5-8365U with four threads, 50 warm-ups and 500 calls; batch latency is total time per call.}
+\label{fig:e1efficiency}
+\end{figure}
+
+\subsection{Reference Results on the Official Benchmark}
+Table~\ref{tab:prior} lists the published IDD-PeD trajectory benchmarks~\citep{iddped2025}: the deterministic PIETraj~\citep{rasouli2019pie} and MTN~\citep{yin2021mtn} and the stochastic BiTraP~\citep{yao2021bitrap} and SGNet~\citep{wang2022sgnet}, which report the best of 20 samples. Other recent egocentric predictors are not included because they report PIE and JAAD only and release no code (Table~\ref{tab:extra}).
+
+\begin{table}[t]
+\centering
+\caption{Published results on IDD-PeD (MSE, C-MSE, CF-MSE at 1.5\,s, squared pixels), copied from Table~III of~\citep{iddped2025} (official 70/30 split, RAFT flow, GPU training). They are shown for reference only and are not comparable with results obtained under the protocol of this paper.}
+\label{tab:prior}
+\scriptsize\resizebox{\columnwidth}{!}{%
+\begin{tabular}{p{4.7cm}lrrr}
+\toprule
+Method & Type & MSE & C-MSE & CF-MSE\\
+\midrule
+PIETraj~\citep{rasouli2019pie} & deterministic & 2181 & 1979 & 8960\\
+MTN~\citep{yin2021mtn} & deterministic & 1652 & 1489 & 6668\\
+BiTraP~\citep{yao2021bitrap} & stochastic (best of 20) & 338 & 200 & 638\\
+SGNet~\citep{wang2022sgnet} & stochastic (best of 20) & 310 & 190 & 531\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The stochastic BiTraP and SGNet report the best of 20 sampled futures and are goal-conditioned, whereas the proposed model outputs a single trajectory; a numerical comparison with them requires the same single-hypothesis output or an identical best-of-$K$ protocol, and is not made here.
+
+\subsection{Extended annotation-only investigation (Phases 5--6)}\label{ssec:aoextension}
+The limitations of the original single-video, full-input GP6 evaluation motivated a separately governed annotation-only study. The purpose was to test a broader set of videos using only observed box histories, because verified multi-video availability of raw video, optical flow, ego speed and context labels was insufficient for a fair full-input extension. This change of evidence source creates a distinct reduced-input comparison; it does not constitute a later PACE-Net configuration.
+
+\paragraph{Phase 5 development screen.} The frozen annotation-only split used 988 training windows from four videos (GP1-0001, GP2-0001, GP4-0001, GP6-0002) and 432 validation windows from two GP7 videos. Windows contain 15 observed and 45 future boxes with stride 30; normalization uses unique train-role frames only. The one-seed Phase 5 pilot found AO-2 at 3,432.318 px$^2$ and AO-3 at 3,454.714 px$^2$, compared with CV at 3,531.505; AO-1 and AO-CP were substantially worse. These values are exploratory development results, not official-test estimates. No raw videos or optical flow were used. AO-4 scene context was skipped because label completeness and prediction-time availability were not verified across the selected split.
+
+\begin{table}[t]\centering\scriptsize
+\caption{Phase 5 one-seed annotation-only validation results, raw-pixel MSE (px$^2$). The two GP7 videos form a development split, not the official test.}
+\label{tab:phase5pilot}
+\begin{tabular}{lrr}\toprule Model & Params & MSE\\\midrule
+AO-0 (CV) & 0 & 3531.505\\
+AO-1 & 76804 & 7822.443\\
+AO-2 & 76804 & 3432.318\\
+AO-3 & 68356 & 3454.714\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Phase 6A confirmation.} Twenty planned result records were completed across five neural seeds and two deterministic fits. Table~\ref{tab:phase6a} summarizes the GP7 development validation. AO-2 was the lowest-mean neural candidate; AO-3 reduced the unique parameter count by 11.0\% but was 3.741 px$^2$ higher on mean MSE. The paired AO-3-minus-AO-2 95\% seed interval was [--40.004, 47.486], so these data do not establish an accuracy difference. AO-RIDGE's alpha was selected on the same fixed GP7 validation split, so its one-fit result is reported separately and should be read as validation-selected.
+
+\begin{table*}[t]\centering\scriptsize
+\caption{Phase 6A results on the two fixed GP7 development videos. Neural entries are mean $\pm$ sample SD across five seeds; deterministic baselines have one fit. C-MSE/CF-MSE use the coordinate-averaged convention described in Sec.~\ref{sec:method}.}
+\label{tab:phase6a}
+\begin{tabular}{lrrrrrrr}\toprule
+Model & Runs & Params & MSE & C-MSE & CF-MSE & Macro-video & Macro-track MSE\\\midrule
+AO-0 (CV) & 5 & 0 & 3531.505 & 2889.519 & 14435.050 & 3524.452 & 4631.888\\
+AO-1 & 5 & 76804 & $6254.644\pm883.164$ & 5766.406 & 20672.416 & 6128.876 & 6441.238\\
+AO-2 & 5 & 76804 & $3349.963\pm147.919$ & 2651.030 & 12981.059 & 3318.745 & 3904.627\\
+AO-3 & 5 & 68356 & $3353.704\pm135.339$ & 2650.193 & 13009.314 & 3323.057 & 3909.406\\
+AO-CP & 1 & 0 & 10233.668 & 9638.782 & 35470.747 & 10251.269 & 13847.624\\
+AO-RIDGE & 1 & 11700 & 3129.163 & 2767.625 & 13508.873 & 3086.894 & 3503.891\\\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Phase 6B official-test protocol.} After the Phase 6A confirmation, the annotation-only models and checkpoints were frozen and evaluated on the official held-out annotations. The test comprises 2,615 shared windows from GP3, GP5, GP8 and GP9, 13 videos and 861 complete $(video,track)$ clusters. It contains 15 observed and 45 predicted raw-pixel $xyxy$ boxes. No model was trained or tuned on test results. Table~\ref{tab:phase6b} reports the canonical corrected v2 predictions and v3 summaries. AO-RIDGE is the strongest observed predictor in this separate annotation-only comparison; AO-2 and AO-3 are within one percent of CV, with seed-level intervals that include zero.
+
+\begin{table*}[t]\centering\scriptsize
+\caption{Canonical Phase 6B official-test comparison. C-MSE and CF-MSE use the Phase 6B squared-Euclidean-centre convention; MSE, C-MSE and CF-MSE are in px$^2$. Neural MSE is mean $\pm$ sample SD over five seeds. Percent change is relative to AO-0 CV; negative values indicate improvement.}
+\label{tab:phase6b}
+\begin{tabular}{lrrrrrr}\toprule
+Model & Runs & Params & MSE & C-MSE & CF-MSE & Change vs CV\\\midrule
+AO-0 (CV) & 1 & 0 & 3997.237 & 6031.335 & 27599.699 & --\\
+AO-1 & 5 & 76804 & $8516.523\pm1145.123$ & 16072.016 & 57260.427 & +113.060\%\\
+AO-2 & 5 & 76804 & $3975.058\pm82.442$ & 5907.203 & 25938.171 & -0.555\%\\
+AO-3 & 5 & 68356 & $3962.073\pm82.551$ & 5877.412 & 25924.384 & -0.880\%\\
+AO-RIDGE & 1 & 11700 & 2889.718 & 5244.799 & 24276.293 & -27.707\%\\
+AO-CP (constant position) & 1 & 0 & 11558.828 & 21746.627 & 80514.547 & +189.158\%\\\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Individual neural seed results.} The five seed realizations shared the same official-test windows and differ only in neural training randomness. All 15 observed MSE values are listed in Table~\ref{tab:phase6bseeds}; the per-seed C-MSE, CF-MSE and horizon errors remain available in the supporting CSV. Seed variation measures repeated fits on this test membership, not independent test datasets.
+
+\begin{table*}[t]\centering\small
+\caption{Phase 6B neural MSE by seed (px$^2$), evaluated on identical test windows.}
+\label{tab:phase6bseeds}
+\begin{tabular}{rrrr}\toprule Seed & AO-1 & AO-2 & AO-3\\\midrule
+20260928 & 10385.226 & 3992.012 & 3972.971\\
+20260929 & 8501.335 & 3989.174 & 3954.972\\
+20260930 & 7555.998 & 4005.926 & 3962.000\\
+20260931 & 7605.475 & 4053.244 & 4076.577\\
+20260932 & 8534.582 & 3834.936 & 3843.842\\\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Paired uncertainty and macro results.} Five-seed paired $t$ intervals were AO-2$-$AO-0 $-22.179$ [$-124.544,80.186$], AO-3$-$AO-0 $-35.165$ [$-137.666,67.336$], and AO-3$-$AO-2 $-12.986$ [$-48.337,22.366$]. Each includes zero. AO-2$-$AO-1 was $-4541.465$ [$-5986.323,-3096.606$]. Ridge is a single deterministic fit: ridge$-$CV is a deterministic difference of $-1107.519$; ridge$-$AO-2 and ridge$-$AO-3 differences of $-1085.340$ and $-1072.354$ have descriptive intervals across the neural seeds, not two-model paired training uncertainty. A separate 10,000-replicate track-cluster bootstrap is conditional on the 861 observed test clusters. Its AO-3$-$AO-2 interval [--16.097, --2.739] excludes zero, unlike the seed interval; these quantify different uncertainty sources and are not collapsed into a single population claim.
+
+\begin{table}[t]\centering\scriptsize
+\caption{Phase 6B macro MSE averages in px$^2$, giving equal weight to each video or track after within-unit averaging.}
+\label{tab:phase6bmacro}
+\begin{tabular}{lrr}\toprule Model & Macro-video & Macro-track\\\midrule
+AO-0 (CV) & 3785.372 & 4975.977\\
+AO-1 & 8414.608 & 9553.045\\
+AO-2 & 3761.633 & 4540.468\\
+AO-3 & 3744.505 & 4530.801\\
+AO-RIDGE & 2747.340 & 3690.355\\
+AO-CP & 11265.549 & 15835.702\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/phase6b_results_dashboard_supervisor_v2.png}
+\caption{Phase 6B annotation-only official-test metrics from the canonical versioned summaries. MSE, C-MSE and CF-MSE are shown with seed variability where available; additional panels show per-seed MSE, fixed-seed window-error distributions and horizon-wise error.}
+\label{fig:phase6bdashboard}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/phase6b_per_video_supervisor_v2.png}
+\caption{Phase 6B per-video MSE for the 13 official-test videos, using the canonical per-video table. Neural values are averaged across five seeds; deterministic models have one result. This plot is descriptive of this fixed set of videos.}
+\label{fig:phase6bvideos}
+\end{figure}
+
+\begin{table}[t]\centering\scriptsize
+\caption{Phase 6B 10,000-replicate complete-track-cluster bootstrap intervals, first model minus second, conditional on the 861 observed clusters.}
+\label{tab:phase6bboot}
+\begin{tabular}{lr}\toprule Comparison & 95\% interval\\\midrule
+AO-2 $-$ AO-1 & [$-5820.981,-4287.765$]\\
+AO-2 $-$ AO-0 & [$-515.327,-282.596$]\\
+AO-3 $-$ AO-0 & [$-506.376,-279.113$]\\
+AO-3 $-$ AO-2 & [$-16.097,-2.739$]\\
+AO-RIDGE $-$ AO-0 & [$-1530.668,-1082.711$]\\
+AO-RIDGE $-$ AO-2 & [$-1210.421,-632.147$]\\
+AO-RIDGE $-$ AO-3 & [$-1206.444,-636.446$]\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Computational efficiency and scope.} The matched CPU benchmark measured AO-2 latency of 99.049 ms (batch 1) and 114.574 ms (batch 8), and AO-3 latency of 49.395 and 102.235 ms under four threads (Fig.~\ref{fig:phase6blatency}). This is a single-machine benchmark; official-test end-to-end wall time was not separately recorded. Because the official package stores errors and identifiers rather than coordinates, only five selected seed-20260928 windows were reproduced with the frozen evaluator for qualitative display (Fig.~\ref{fig:phase6bqualitative}); the complete aggregate results remain those of the canonical saved evaluation.
+
+\begin{figure}[t]\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/phase6b_cpu_latency_supervisor_v2.png}
+\caption{Frozen AO-2 and AO-3 CPU timing at batch sizes 1 and 8. The Phase 6A benchmark used an Intel i5-8365U, four threads, 50 warm-ups and 500 timed iterations; official-test data were not loaded during timing.}
+\label{fig:phase6blatency}
+\end{figure}
+
+\paragraph{Ridge coordinate correction.} Version 1 added a ridge residual expressed in normalized coordinates to a CV forecast still expressed in raw pixels. This mixed-coordinate prediction caused the v1 ridge error. The corrected evaluator forms CV in normalized coordinates, adds the frozen normalized residual there, and applies the train-only inverse normalization once. Only deterministic AO-RIDGE seed 20260928 changed, from 3,986.643 to 2,889.718 px$^2$ MSE; membership, annotation hashes, order, neural predictions, checkpoint hashes and $\alpha=100$ were unchanged. This restores the frozen Phase 6B protocol and is an implementation correction, not test-driven tuning. The original v1 outputs remain in the historical directory and are superseded by versioned corrected outputs.
+
+\paragraph{Published SOTA remains a separate reference.} Table~\ref{tab:prior} is retained unchanged. Its PIETraj, MTN, BiTraP and SGNet numbers come from the published official IDD-PeD benchmark, with RAFT flow, the official 70/30 split and, for BiTraP/SGNet, best-of-20 sampling. Phase 6B instead uses annotation-only inputs and deterministic one-hypothesis forecasts, a different test subset and a separately explicit metric implementation. Consequently AO-RIDGE's numerically lower value is only the best observed model within the matched Phase 6B family; it is not a state-of-the-art comparison against those published scores.
+
+\section{Ablation Study}\label{sec:ablation}
+The proposed model has three separable ingredients: the scene information itself, the SAGE admission gate, and SATIE encoder self-attention sharing; ROUTE (adaptive context-memory fusion) is the alternative way of using the scene information. The component inventory and planned contrasts below preserve the original design. Completed evidence is added after the design: the original GP6 experiments are reported under their own protocol, while subsequent annotation-only AO results remain a separate study. A planned comparison is not treated as completed merely because a related intervention exists.
+
+\subsection{Component Inventory}
+\begin{table*}[t]
+\centering
+\caption{Components of the proposed model, the question each ablation answers, and the comparison used.}
+\label{tab:inventory}
+\footnotesize
+\begin{tabular}{p{3.6cm}p{5.6cm}p{6.6cm}}
+\toprule
+Component & Question & Comparison\\
+\midrule
+Gated scene-context token & Does native scene and occlusion information help? & MTN vs.\ PACE-Net without SATIE\\
+Context fields & Which of the six cues matter? & PACE-Net without SATIE vs.\ PACE-Net without SATIE without one field\\
+SAGE admission gate & Is per-sample admission better than always adding the token? & Learned gate vs.\ always open vs.\ always closed, with admission rate and error on admitted vs.\ rejected samples\\
+Gate relaxation & Does the discrete decision matter? & Hard Gumbel-softmax vs.\ sigmoid gate\\
+Sharing scope & Which sub-modules can be tied safely? & None / decoder source-attention variants / encoder self-attention / encoder and decoder\\
+SATIE (encoder self-attention sharing) & Does tying encoder self-attention help? & PACE-Net without SATIE vs.\ PACE-Net, plus controls\\
+ROUTE (adaptive context-memory fusion) & Is richer fusion better than a single token? & PACE-Net without SATIE vs.\ PACE-Net with ROUTE\\
+Interaction & Do sharing and fusion combine? & $2{\times}2$ factorial design\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Design of the Ablations}
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+\item \textbf{Baseline in the same protocol.} Train MTN (133,700 parameters) with ten seeds to place MTN, PACE-Net without SATIE and PACE-Net on a common footing and to test the context effect statistically, together with constant-position and constant-velocity extrapolation as reference predictors.
+\item \textbf{Leave-one-out context fields.} Remove each of the six cues in turn (and all static labels together) to rank their contribution, e.g.\ whether occlusion alone explains most of any gain.
+\item \textbf{Gate ablation.} Compare the learned gate with an always-open and an always-closed gate, and report the fraction of test samples admitted and the error on admitted versus rejected samples. Because a model trained with the learned gate is not trained for the always-closed condition, the always-closed variant should also be trained separately.
+\item \textbf{Gate relaxation.} Compare the hard straight-through Gumbel-softmax gate with a soft sigmoid gate.
+\item \textbf{Sharing scope and granularity.} Compare sharing none, the decoder source-attention projections (three variants), the encoder self-attention (SATIE) and the whole encoder and decoder; share the projections in subsets (e.g.\ only $Q,K$) or across two of the three layers; and add two controls, independent weights with a shared initialisation and a narrower unshared model with 130,694 parameters, to separate the regularising effect of tying from simple parameter reduction. Sharing decoder self-attention is impossible because the decoder has no self-attention.
+\item \textbf{Factorial design.} Cross the context integration (gated token or adaptive fusion) with encoder self-attention sharing to estimate both main effects and their interaction.
+\item \textbf{Stratified error analysis.} Report errors by occlusion state, signalised versus unsignalised scenes, intersection type and ego speed, as in the benchmark analysis of~\citep{iddped2025}.
+\item \textbf{Full benchmark.} Repeat the main comparison on the official 70/30 split with RAFT optical flow and GPU training, so that the results become comparable with the published numbers in Table~\ref{tab:prior}.
+\end{enumerate}
+Inference uses seed-level paired tests with Holm correction for pre-stated hypotheses (the gated token versus MTN; SATIE versus the unshared model), and all other comparisons are reported as exploratory.
+
+\subsection{Completed Component Evidence and Outstanding Ablations}
+The original full-input experiment tested the selected SAGE+MASC+SATIE configuration, its no-SATIE counterpart, two ROUTE variants, and MTN under the same 10-seed GP6 split (Sec.~\ref{sec:results}). The confirmatory contrasts did not establish a PACE-Net gain over MTN or a reliable SATIE effect. The ROUTE configurations were exploratory and also did not improve the MTN mean. Their numerical results and intervals are reported with the original experiment rather than pooled with the annotation-only phases.
+
+\paragraph{SAGE interventions and gate behavior.} Post-hoc open, closed, soft-gate, and context-only interventions were evaluated on the existing selected-PACE and no-SATIE checkpoints. These are interventions on trained checkpoints, not independently optimized replacement models. Table~\ref{tab:gateinterventions} reports the selected-PACE results. Its always-open condition had lower mean error than the learned checkpoint output, while the learned gate had lower error in none of the ten paired seeds. Across the ten selected-PACE checkpoints, the gate collapsed to an always-open or always-closed decision within each run. The no-SATIE gate varied partially across samples in two of ten runs; the remaining runs collapsed. Therefore these runs do not support a claim that sample-wise learned admission improves accuracy.
+
+\begin{table}[t]\centering\scriptsize
+\caption{Post-hoc SAGE interventions on frozen original full-input checkpoints, GP6 test MSE in px$^2$ (mean $\pm$ sample SD over 10 seeds). These are not separately trained gate variants.}
+\label{tab:gateinterventions}
+\begin{tabular}{lrr}\toprule Intervention & PACE-Net & PACE-Net without SATIE\\\midrule
+Learned gate & $4221.713\pm2406.945$ & $4200.780\pm2124.625$\\
+Always open & $4063.461\pm2500.376$ & $4131.879\pm2155.014$\\
+Always closed & $5597.617\pm3117.639$ & $5008.712\pm2319.472$\\
+Soft sigmoid & $4160.577\pm2526.229$ & $4196.839\pm2216.368$\\
+Context only & $4151.919\pm2443.368$ & $4156.161\pm2145.286$\\\bottomrule
+\end{tabular}
+\end{table}
+
+For the planned selected-model learned-gate versus always-open contrast, the paired mean difference was $+158.252$ px$^2$ (learned minus open), with 95\% interval $[-84.770,401.274]$, $p=0.175$, and the learned gate had lower error in 0/10 seeds. The analogous no-SATIE post-hoc difference was $+68.901$ px$^2$ with interval $[-29.335,167.137]$ and $p=0.147$. These post-hoc contrasts are descriptive and do not replace an independently trained, pre-registered gate-ablation study.
+
+\paragraph{Gradient diagnostics and differentiable SAGE.} The original hard admission mask blocks gradient flow through its discrete decision, and an all-closed batch can leave gate/context gradients absent. Phase 1 documented that failure mode and verified nonzero gradients on mixed-open batches. In the later differentiable SAGE validation experiment, the original operating point ($p=0.002450$) had a small but nonzero gate gradient norm ($7.55\times10^{-6}$) and context gradient norm ($1.071\times10^{-3}$); all gate parameter tensors had nonzero gradients. At an extreme saturated setting ($p\approx3.78\times10^{-44}$), gradients were zero. The differentiable-gate validation screen was conducted on one GP6 validation video (43 windows), not the held-out test: soft SAGE produced MSE 3,106.42 and hard-thresholded SAGE 3,082.83, compared with the CV baseline 3,630.315. These are exploratory validation results and do not establish generalization or remove saturation risk.
+
+\paragraph{CV-residual prediction and multi-seed architecture screen.} Phase 3 changed the prediction anchor to constant velocity while retaining the output residual head. On the same 43-window GP6 validation video, the deterministic CV baseline obtained MSE 3,630.315, and the best screened soft differentiable-SAGE residual model obtained 3,106.42 (hard-thresholded inference 3,082.83); the single-seed screen was not a test evaluation. Phase 4 completed three-seed, six-configuration validation comparisons (18 runs) on the same split. The MSEs were: MTN+CV, 4,566.179; MTN-CV with SATIE, 3,256.154; always-open context without SATIE, 3,552.724; always-open context with SATIE, 3,819.907; hard SAGE+MASC+SATIE, 5,095.549; and differentiable SAGE context-only, 5,774.419. The CV baseline was 3,630.315. These small, one-video validation screens do not support a component-level accuracy claim and are not merged into the ten-seed GP6 test results.
+
+\paragraph{Status of the original ablation plan.} The main 10-seed ROUTE, SAGE+MASC, and SATIE configurations, post-hoc gate interventions, gradient diagnostics, differentiable-gate validation screen, CV-residual screen, and a three-seed architectural validation screen are complete. However, the complete factorial interaction study, six-field leave-one-out context analysis, independently retrained always-open and always-closed models, sharing-scope/QK-only controls, independent-weight shared-initialization control, matched-width unshared control, and stratified context-error analysis remain incomplete. The official 70/30 full-input benchmark with RAFT flow and GPU training is also incomplete. The annotation-only Phase 6B official test is not a substitute for that full-input benchmark. No result below is presented as completing these outstanding tests.
+
+\section{Qualitative and Explainability Analysis}\label{sec:qualitative}
+This section reports a bounded, development-only explainability investigation of the later AO-3 model. It does not analyze the original full-input PACE-Net, and the factors are not assigned motion or semantic names without quantitative support. The saved activation, factorization, intervention, and figure artifacts are included with this version for independent inspection.
+
+\subsection{Trajectory examples across the two protocols}
+The full-input GP6 examples use saved E1 seed-20260928 coordinates and real local video frames. The Phase 6B coordinate-space examples use five selected annotation-only windows; frozen predictions for those windows were reproduced with the official evaluator and matched the canonical per-window MSE within the existing 0.02\,px$^2$ float32 tolerance. The protocol-specific panels are descriptive examples, not representative performance estimates. Official-test videos were unavailable locally, so no official-test scene images are shown.
+
+\begin{figure}[t]\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/qualitative_e1_gp6_supervisor_v4.png}
+\caption{Full-input GP6 trajectory examples from five reproducibly selected windows using frozen seed 20260928: a seeded random window, high observed-motion linearity, the largest observed direction change, the largest PACE-Net improvement over MTN, and the highest PACE-Net error. The last two are outcome-selected illustrative cases. Each panel overlays observed boxes, saved ground truth and saved MTN, PACE-Net and constant-velocity predictions on a genuine last-observed frame.}
+\label{fig:e1qualitative}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/phase6b_qualitative_coordinates_supervisor_v2.png}
+\caption{Coordinate-space Phase 6B examples from five fixed-seed selected official-test windows. Curves show observed and annotated future centres, plus AO-0 constant velocity, AO-1, AO-2, AO-3, AO-RIDGE and AO-CP forecasts reproduced for seed 20260928. Per-window errors were checked against the canonical evaluation records. These selected cases are illustrative and do not replace aggregate results.}
+\label{fig:phase6bqualitative}
+\end{figure}
+
+\subsection{CRAFT-Inspired Trajectory Concepts}
+\begin{figure}[t]\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/craft_workflow_supervisor_v2.png}
+\caption{The completed bounded CRAFT-inspired workflow for frozen AO-3 seed 20260928. All saved activation, factorization, recursion, sensitivity and fidelity inputs come from development data. C1 recursive children are unsupported; the full analysis is exploratory.}
+\label{fig:craftworkflow}
+\end{figure}
+
+CRAFT recursively factorizes internal activations to construct concepts and assess their contribution~\citep{fel2023craft}. Our adaptation uses a different input domain and model: frozen AO-3 seed 20260928, which predicts box trajectories from annotation histories. It is therefore described as CRAFT-inspired rather than a faithful reproduction. ReLU feed-forward outputs are nonnegative, so the Stage 1 saved tensors could be factorized without shifting signed transformer activations. Each activation is indexed by its observed-time token, allowing coefficients to remain aligned to temporal positions rather than image crops.
+
+The verified Stage 1 artifacts contain $988\times15\times128$ training and $432\times15\times128$ GP7 validation activations. A full-training, original-coordinate rank-4 NMF fit retained all 128 features. Its relative Frobenius error was 0.175750 on training and 0.371239 on GP7 validation, against a zero-reconstruction baseline of 1.0; matched factor cosine stability across two fixed seeds was 1.000000. The selected full-training fits converged in 62 iterations. Earlier fixed-grid candidates reached their iteration cap, which remains recorded in the Stage 2B report. The factorization met the project's predeclared engineering screen, not a universal CRAFT quality standard. A 32-window GP7 intervention gave identity-hook error 0 and rank-4 reconstruction relative output deviation 0.0027753, showing close output preservation for that bounded sample only.
+
+\begin{figure}[t]\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/craft_parent_profiles_supervisor_v2.png}
+\caption{Temporal coefficient profiles for numeric parent concepts learned from frozen AO-3 seed 20260928 FFN activations. These are activation-coefficient profiles, not input-attribution maps; the factors have no assigned semantic labels.}
+\label{fig:craftparents}
+\end{figure}
+
+Recursive analysis selected high-activation tokens for each parent and used aligned earlier-layer nonnegative FFN activations. The C2--C4 child banks passed the numerical support checks. Both C1 fits reached the 200-iteration cap with convergence warnings and are not treated as supported recursive decompositions, despite matched cosine 1.0. The figure uses numeric IDs only.
+
+\begin{figure}[t]\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/craft_recursive_hierarchy_supervisor_v2.png}
+\caption{Numerically screened recursive parent--child factorization for AO-3 development activations. C1 children are shown as unsupported because the fits did not converge within the fixed cap.}
+\label{fig:craftrecursive}
+\end{figure}
+
+Predefined observation-derived descriptors included displacement, velocity, acceleration, direction change, and box-scale variation. Under the fixed association rule ($|\rho|\geq0.30$ and Benjamini--Hochberg $q<0.05$ across 24 tests), C1 was associated with mean velocity ($\rho=-0.519$, $q=9.52\times10^{-68}$) and mean acceleration ($\rho=-0.386$, $q=2.56\times10^{-35}$); C3 was associated with mean velocity ($\rho=0.304$, $q=1.00\times10^{-21}$). The 988 windows include overlapping examples from 261 video--track groups, and the reported window-level tests do not adjust for within-track dependence. These associations do not justify assigning concept names or inferring pedestrian intent.
+
+\begin{figure}[t]\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/craft_motion_associations_supervisor_v2.png}
+\caption{Spearman associations between numeric AO-3 parent coefficients and predefined observation descriptors. Correlations are descriptive; windows overlap within video--track groups.}
+\label{fig:craftmotion}
+\end{figure}
+
+For global sensitivity, four independent uniform amplitude multipliers were applied to fixed concept contribution fields on 32 GP7 windows selected by sorted IDs. Jansen total-order estimates used nested base budgets up to $N=128$. The scalar outputs were final center $x$, final center $y$, final displacement norm, and CV-correction energy. At $N=128$, C2's total-order estimates were 0.9915, 0.9005, 0.2060, and 0.9812, respectively; C4 contributed 0.7924 to displacement-norm sensitivity, while its estimates for the other outputs were 0.0091, 0.0218, and 0.0181. All four estimates met the fixed numerical convergence rule. These indices describe sensitivity under this explicit intervention distribution in the reconstructed FFN branch. They are not global importance over the complete model or over natural concept distributions; small output variance and absolute effects constrain interpretation.
+
+\begin{figure}[t]\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/craft_sobol_supervisor_v2.png}
+\caption{Development-only Sobol total-order estimates ($N=128$) for four explicitly defined trajectory-regression scalar outputs.}
+\label{fig:craftsobol}
+\end{figure}
+
+Insertion and deletion curves were compared against reverse and five fixed random orders. Seven of eight output-by-mode screens passed the declared AUC margins; deletion for final displacement norm failed. The normalized distances can be large when the full-reconstruction-to-original scalar difference is small: for final center $y$ that difference was 0.0880 px, while zero activation differed by 0.6619 px. Full reconstruction differed from the original by at most the reported bounded scalar effects, but this does not establish concept-level causal importance. The study did not compute implicit-differentiation attribution maps, and no human utility evaluation was performed.
+
+\begin{figure}[t]\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/craft_fidelity_supervisor_v2.png}
+\caption{Insertion/deletion trajectories and fixed-order controls for the AO-3 development intervention. The displacement-norm deletion screen failed, and normalized AUCs are sensitive to small denominators.}
+\label{fig:craftfidelity}
+\end{figure}
+
+The available CRAFT trajectory illustrations are development examples only. Figure~\ref{fig:craftobserved} shows training histories selected by numeric parent activation; Fig.~\ref{fig:craftintervention} shows one GP7 path and AO-3 outputs under activation interventions. They do not depict official-test AO predictions.
+
+\begin{figure}[t]\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/craft_representative_trajectories_supervisor_v2.png}
+\caption{Representative AO-3 development trajectories selected by saved numeric parent coefficients. Observed history and annotated training future are shown; no future intent or concept meaning is inferred.}
+\label{fig:craftobserved}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics{HIGH_RESOLUTION_FIGURES/craft_concept_intervention_existing.png}
+\caption{One deterministic GP7 development window showing the observed path and AO-3 trajectory output under activation interventions. This is not an official-test prediction or a PACE-Net example.}
+\label{fig:craftintervention}
+\end{figure}
+
+\subsection{Prospective HIVE-Style Human Evaluation}
+HIVE evaluates visual explanations through behavioral tasks such as distinction and agreement rather than treating an attractive visualization as evidence of human utility~\citep{kim2022hive}. A saved protocol adapts these task types to pedestrian forecasts: a blinded distinction task could ask participants to choose the forecast closest to the realized future, while an agreement task could measure confidence in a single forecast; comprehension and response time would be secondary outcomes. Model labels, ground truth, MSE, and selection rationale would remain hidden until responses are locked, and trial order and candidate identities would be counterbalanced.
+
+This is a prospective design only. No participants were recruited, no survey was deployed, and no responses were collected. Although five selected AO seed-20260928 windows now have reproduced coordinates, their outcome-based selection makes them unsuitable for blinded confirmatory HIVE stimuli. Historical GP6 overlays belong to another model/input family and cannot substitute for AO stimuli. Any future study would require a separately approved and preregistered stimulus set, data-owner permissions, privacy review, ethics review, informed consent, a frozen sampling plan, and preregistration. A 12-window historical PACE-Net selection from one GP6 video is documented only as a feasibility proposal and is not a representative or confirmatory stimulus bank.
+
+\section{Limitations and Conclusion}\label{sec:limits}
+\subsection{Limitations}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+\item \textbf{Original full-input evaluation scale.} The principal PACE-Net comparison uses one GP6 training video (212 windows), one validation video (43 windows), and one held-out video (217 windows across 24 tracks). Overlapping windows from a single scene are correlated; ten model seeds do not create ten independent test sets. The results do not establish cross-video or cross-scene generalization.
+\item \textbf{No demonstrated accuracy advantage.} The selected PACE-Net mean test MSE exceeded the matched MTN mean, and the two planned paired intervals include zero. ROUTE variants were exploratory and did not demonstrate a reliable improvement. Parameter sharing reduced the parameter count but did not reduce the number of encoder-attention operations.
+\item \textbf{Context labels and gate behavior.} The five static context labels are supplied from IDD-PeD track annotations. A deployed system would need a perception module to estimate them, and its errors could affect forecasts. The learned gate often collapsed to an always-open or always-closed decision; the present evidence does not show reliable sample-wise admission benefits.
+\item \textbf{Reduced-input extension is a separate study.} Phases 5--6 use box-history-only AO models and a ridge residual baseline on a broader annotation split. Their test results are not attributable to full-input PACE-Net, SAGE, MASC, ROUTE, or SATIE. The AO-RIDGE hyperparameter was selected on the fixed GP7 development validation set; the official-test result is reported after that selection and is not used for further tuning.
+\item \textbf{Metric conventions differ by protocol.} The original GP6 and Phase 6A center metrics average squared error per center coordinate. Phase 6B reports squared Euclidean center distance, which is twice that coordinate average for the same residuals. The tables are labeled separately and must not be pooled. Published benchmark values are retained as literature references but are not directly comparable with either local protocol.
+\item \textbf{Official-test uncertainty.} Phase 6B contains 2,615 windows from 13 videos and 861 complete track clusters. Track-cluster bootstrap intervals condition on these observed clusters; they do not represent sampling of new videos or the full dataset population. The neural seed intervals capture fit variation on fixed membership, a different uncertainty source.
+\item \textbf{Explainability scope.} CRAFT-inspired factorization and sensitivity analysis were run only on frozen AO-3 seed 20260928 using development activations. Rank-4 factors reconstructed the original activation space with relative error 0.17575 on training and 0.37124 on GP7 validation. The recursive C1 fit reached its iteration cap with warnings; seven of eight insertion/deletion screens passed, but displacement-norm deletion failed. These results do not establish semantic concepts, human interpretability, faithful reproduction of CRAFT, or explanation of original PACE-Net.
+\item \textbf{Qualitative and human evaluation.} The saved CRAFT trajectories are development examples with explicit AO-3 provenance. Official Phase 6B records contain errors and identifiers but not trajectory coordinates, so official-test trajectory overlays cannot be reconstructed. No participant study, HIVE evaluation, or human utility measurement was conducted.
+\item \textbf{Incomplete experiments.} The full factorial, complete leave-one-context-field-out design, independently retrained forced-gate models, additional sharing-scope controls, stratified context analysis, and the matched official full-input IDD-PeD benchmark remain outstanding. The published stochastic methods use a different best-of-20 protocol and cannot be ranked against the deterministic local forecasts from the values shown here.
+\end{itemize}
+
+\subsection{Conclusion}
+This work presents PACE-Net (Pedestrian trajectory prediction with Admission-gated Context Enrichment), retaining its original dual-pathway design and its ROUTE, SAGE, MASC, and SATIE components. The completed ten-seed full-input GP6 comparison provides no evidence that the selected PACE-Net improves accuracy over matched MTN: mean MSE was $4,221.713\pm2,406.945$ versus $3,265.529\pm1,159.104$ px$^2$, and the predeclared paired interval included zero. The gate interventions and later validation studies likewise do not establish a robust context or gate benefit. SATIE demonstrates a parameter reduction, not reduced computation or improved prediction accuracy.
+
+The later annotation-only AO and ridge experiments answer a distinct question on a larger, held-out multi-video annotation split. They show that a box-history residual baseline can be competitive within that reduced-input comparison, but they do not replace the PACE-Net architecture or establish a matched SOTA result. The AO-3 explainability analysis is similarly scoped to development data and indicates both usable rank-4 activation reconstruction and material fidelity limitations. The paper therefore retains PACE-Net as the architectural contribution, reports its negative and uncertain performance findings directly, and distinguishes those findings from the subsequent annotation-only and explainability investigations.
+
+
+
+
+\end{document}

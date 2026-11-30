@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 580" width="2000" height="580">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker><marker id="ahs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M10,0 L0,5 L10,10 z" fill="#111"/></marker><linearGradient id="heat" x1="0" x2="1"><stop offset="0" stop-color="#3b4cc0"/><stop offset=".5" stop-color="#f2d03b"/><stop offset="1" stop-color="#d7301f"/></linearGradient><linearGradient id="rain" x1="0" x2="1"><stop offset="0" stop-color="#7b3fe4"/><stop offset=".4" stop-color="#2aa6d8"/><stop offset=".7" stop-color="#4cbf5a"/><stop offset="1" stop-color="#f08a24"/></linearGradient></defs>
+<rect width="2000" height="580" fill="#ffffff"/>
+<g id="inputs">
+<rect x="8" y="8" width="410" height="300" rx="22" fill="#f4f6fb" stroke="#b8c2d6" stroke-width="2" />
+<rect x="18" y="10" width="390" height="66" rx="14" fill="#ffffff" stroke="#d6dcea" stroke-width="1.5" />
+<text x="135" y="42" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Observed Boxes</text>
+<text x="135" y="70" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">X<tspan baseline-shift="sub" font-size="16">obs</tspan> ∈ ℝ<tspan baseline-shift="super" font-size="16">15×4</tspan></text>
+<rect x="18" y="82" width="390" height="66" rx="14" fill="#ffffff" stroke="#d6dcea" stroke-width="1.5" />
+<text x="135" y="114" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Speed v</text>
+<text x="135" y="142" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">∈ ℝ<tspan baseline-shift="super" font-size="16">15×1</tspan></text>
+<rect x="18" y="154" width="390" height="66" rx="14" fill="#ffffff" stroke="#d6dcea" stroke-width="1.5" />
+<text x="135" y="186" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Ego Flow</text>
+<text x="135" y="214" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">F<tspan baseline-shift="sub" font-size="16">ego</tspan> ∈ ℝ<tspan baseline-shift="super" font-size="16">28×64</tspan></text>
+<rect x="18" y="226" width="390" height="66" rx="14" fill="#ffffff" stroke="#d6dcea" stroke-width="1.5" />
+<text x="135" y="258" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Pedestrian Flow</text>
+<text x="135" y="286" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">F<tspan baseline-shift="sub" font-size="16">ped</tspan> ∈ ℝ<tspan baseline-shift="super" font-size="16">28×9</tspan></text>
+<rect x="250" y="18" width="80" height="50" rx="3" fill="#cdd8e8" stroke="#7a8aa6" stroke-width="1.5" />
+<rect x="264" y="22" width="80" height="50" rx="3" fill="#cdd8e8" stroke="#7a8aa6" stroke-width="1.5" />
+<rect x="278" y="26" width="80" height="50" rx="3" fill="#cdd8e8" stroke="#7a8aa6" stroke-width="1.5" />
+<rect x="292" y="30" width="80" height="50" rx="3" fill="#cdd8e8" stroke="#7a8aa6" stroke-width="1.5" />
+<rect x="318" y="32" width="14" height="34" rx="2" fill="#e4352b" stroke="none" stroke-width="0" />
+<rect x="255" y="126" width="12" height="14" rx="2" fill="#7b3fe4" stroke="none" stroke-width="0" />
+<rect x="273" y="119" width="12" height="21" rx="2" fill="#7b3fe4" stroke="none" stroke-width="0" />
+<rect x="291" y="112" width="12" height="28" rx="2" fill="#7b3fe4" stroke="none" stroke-width="0" />
+<rect x="309" y="105" width="12" height="35" rx="2" fill="#7b3fe4" stroke="none" stroke-width="0" />
+<rect x="327" y="98" width="12" height="42" rx="2" fill="#7b3fe4" stroke="none" stroke-width="0" />
+<rect x="345" y="91" width="12" height="49" rx="2" fill="#7b3fe4" stroke="none" stroke-width="0" />
+<rect x="363" y="84" width="12" height="56" rx="2" fill="#7b3fe4" stroke="none" stroke-width="0" />
+<rect x="381" y="77" width="12" height="63" rx="2" fill="#7b3fe4" stroke="none" stroke-width="0" />
+<rect x="270" y="176" width="100" height="44" rx="3" fill="url(#heat)" stroke="#4466aa" stroke-width="1.5" />
+<rect x="284" y="180" width="100" height="44" rx="3" fill="url(#heat)" stroke="#4466aa" stroke-width="1.5" />
+<rect x="298" y="184" width="100" height="44" rx="3" fill="url(#heat)" stroke="#4466aa" stroke-width="1.5" />
+<rect x="270" y="248" width="100" height="44" rx="3" fill="url(#heat)" stroke="#4466aa" stroke-width="1.5" />
+<rect x="284" y="252" width="100" height="44" rx="3" fill="url(#heat)" stroke="#4466aa" stroke-width="1.5" />
+<rect x="298" y="256" width="100" height="44" rx="3" fill="url(#heat)" stroke="#4466aa" stroke-width="1.5" />
+</g>
+<g id="embeds">
+<rect x="450" y="28" width="118" height="56" rx="12" fill="#d9ecfb" stroke="#4a90c9" stroke-width="2" />
+<text x="509" y="52" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Embed</text>
+<text x="509" y="74" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="20" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">(15 × 32)</text>
+<rect x="450" y="100" width="118" height="56" rx="12" fill="#d9ecfb" stroke="#4a90c9" stroke-width="2" />
+<text x="509" y="124" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Embed</text>
+<text x="509" y="146" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="20" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">(15 × 32)</text>
+<rect x="450" y="172" width="118" height="56" rx="12" fill="#d9ecfb" stroke="#4a90c9" stroke-width="2" />
+<text x="509" y="196" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Embed</text>
+<text x="509" y="218" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="20" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">(28 × 32)</text>
+<rect x="450" y="244" width="118" height="56" rx="12" fill="#d9ecfb" stroke="#4a90c9" stroke-width="2" />
+<text x="509" y="268" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Embed</text>
+<text x="509" y="290" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="20" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">(28 × 32)</text>
+<line x1="418" y1="56" x2="446" y2="56" stroke="#111" stroke-width="2.5" marker-end="url(#ah)"/>
+<line x1="418" y1="128" x2="446" y2="128" stroke="#111" stroke-width="2.5" marker-end="url(#ah)"/>
+<line x1="418" y1="200" x2="446" y2="200" stroke="#111" stroke-width="2.5" marker-end="url(#ah)"/>
+<line x1="418" y1="272" x2="446" y2="272" stroke="#111" stroke-width="2.5" marker-end="url(#ah)"/>
+<polyline points="568,56 582,56 582,170 626,170" fill="none" stroke="#111" stroke-width="3" marker-end="url(#ah)"/>
+<polyline points="568,128 582,128" fill="none" stroke="#111" stroke-width="3" marker-end="url(#ah)"/>
+<polyline points="568,200 582,200" fill="none" stroke="#111" stroke-width="3" marker-end="url(#ah)"/>
+<polyline points="568,272 582,272 582,170" fill="none" stroke="#111" stroke-width="3" marker-end="url(#ah)"/>
+</g>
+<g id="encoder">
+<rect x="596" y="18" width="440" height="282" rx="30" fill="#a9d4f7" stroke="#3a7fc0" stroke-width="2.5" />
+<rect x="628" y="54" width="376" height="56" rx="14" fill="#e3d2f8" stroke="#8d62c9" stroke-width="2" />
+<text x="816" y="91" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="28" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Encoder Layer 3</text>
+<rect x="628" y="130" width="376" height="56" rx="14" fill="#e3d2f8" stroke="#8d62c9" stroke-width="2" />
+<text x="816" y="167" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="28" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Encoder Layer 2</text>
+<rect x="628" y="206" width="376" height="56" rx="14" fill="#e3d2f8" stroke="#8d62c9" stroke-width="2" />
+<text x="816" y="243" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="28" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Encoder Layer 1</text>
+<line x1="816" y1="110" x2="816" y2="130" stroke="#111" stroke-width="3" marker-end="url(#ah)" marker-start="url(#ahs)"/>
+<line x1="816" y1="186" x2="816" y2="206" stroke="#111" stroke-width="3" marker-end="url(#ah)" marker-start="url(#ahs)"/>
+<g><rect x="741" y="278" width="150" height="44" rx="22" fill="#1f3a8a" stroke="#fff" stroke-width="3"/>
+<text x="816.0" y="309" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" font-style="normal" text-anchor="middle" fill="#fff">SATIE</text>
+</g>
+</g>
+<line x1="1004" y1="158" x2="1056" y2="158" stroke="#111" stroke-width="3" marker-end="url(#ah)"/>
+<g id="memory">
+<rect x="1058" y="38" width="162" height="238" rx="16" fill="#efe3fb" stroke="#8d62c9" stroke-width="2" />
+<text x="1139" y="70" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Augmented</text>
+<text x="1139" y="98" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Memory</text>
+<text x="1139" y="130" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="24" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">M ∈ ℝ<tspan baseline-shift="super" font-size="16">16×32</tspan></text>
+<rect x="1076" y="172" width="56" height="100" rx="3" fill="url(#rain)" stroke="#fff" stroke-width="1.5" opacity="0.95"/>
+<rect x="1088" y="169" width="56" height="100" rx="3" fill="url(#rain)" stroke="#fff" stroke-width="1.5" opacity="0.95"/>
+<rect x="1100" y="166" width="56" height="100" rx="3" fill="url(#rain)" stroke="#fff" stroke-width="1.5" opacity="0.95"/>
+<rect x="1112" y="163" width="56" height="100" rx="3" fill="url(#rain)" stroke="#fff" stroke-width="1.5" opacity="0.95"/>
+<rect x="1124" y="160" width="56" height="100" rx="3" fill="url(#rain)" stroke="#fff" stroke-width="1.5" opacity="0.95"/>
+<rect x="1136" y="157" width="56" height="100" rx="3" fill="url(#rain)" stroke="#fff" stroke-width="1.5" opacity="0.95"/>
+<rect x="1148" y="154" width="56" height="100" rx="3" fill="url(#rain)" stroke="#fff" stroke-width="1.5" opacity="0.95"/>
+<rect x="1160" y="151" width="56" height="100" rx="3" fill="url(#rain)" stroke="#fff" stroke-width="1.5" opacity="0.95"/>
+</g>
+<g><rect x="1056" y="282" width="124" height="44" rx="22" fill="#1f3a8a" stroke="#fff" stroke-width="3"/>
+<text x="1118.0" y="313" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" font-style="normal" text-anchor="middle" fill="#fff">MASC</text>
+</g>
+<line x1="1220" y1="168" x2="1236" y2="168" stroke="#111" stroke-width="3" marker-end="url(#ah)"/>
+<g id="decoder">
+<rect x="1236" y="18" width="386" height="282" rx="30" fill="#a9d4f7" stroke="#3a7fc0" stroke-width="2.5" />
+<rect x="1266" y="54" width="326" height="56" rx="14" fill="#e3d2f8" stroke="#8d62c9" stroke-width="2" />
+<text x="1429" y="91" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="28" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Decoder Layer 3</text>
+<rect x="1266" y="130" width="326" height="56" rx="14" fill="#e3d2f8" stroke="#8d62c9" stroke-width="2" />
+<text x="1429" y="167" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="28" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Decoder Layer 2</text>
+<rect x="1266" y="206" width="326" height="56" rx="14" fill="#e3d2f8" stroke="#8d62c9" stroke-width="2" />
+<text x="1429" y="243" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="28" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Decoder Layer 1</text>
+<line x1="1429" y1="110" x2="1429" y2="130" stroke="#111" stroke-width="3" marker-end="url(#ah)" marker-start="url(#ahs)"/>
+<line x1="1429" y1="186" x2="1429" y2="206" stroke="#111" stroke-width="3" marker-end="url(#ah)" marker-start="url(#ahs)"/>
+</g>
+<line x1="1622" y1="168" x2="1672" y2="168" stroke="#111" stroke-width="3" marker-end="url(#ah)"/>
+<g id="output">
+<rect x="1640" y="42" width="120" height="78" rx="14" fill="#fdeab1" stroke="#d1a62d" stroke-width="2" />
+<text x="1700" y="76" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="30" font-weight="bold" font-style="italic" text-anchor="middle" fill="#111">ΔY</text>
+<text x="1700" y="106" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">∈ ℝ<tspan baseline-shift="super" font-size="16">45×4</tspan></text>
+<circle cx="1700" cy="168" r="28" fill="#fff" stroke="#111" stroke-width="3"/>
+<text x="1700" y="181" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="40" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">+</text>
+<line x1="1700" y1="120" x2="1700" y2="138" stroke="#111" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="1640" y="232" width="120" height="74" rx="14" fill="#d9ecfb" stroke="#4a90c9" stroke-width="2" />
+<text x="1700" y="264" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="28" font-weight="bold" font-style="italic" text-anchor="middle" fill="#111">x<tspan baseline-shift="sub" font-size="16">T</tspan></text>
+<text x="1700" y="294" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">∈ ℝ<tspan baseline-shift="super" font-size="16">45×4</tspan></text>
+<line x1="1700" y1="232" x2="1700" y2="198" stroke="#111" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="1728" y1="168" x2="1782" y2="168" stroke="#111" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="1776" y="8" width="216" height="300" rx="22" fill="#f4f6fb" stroke="#b8c2d6" stroke-width="2" />
+<text x="1884" y="40" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Predicted Boxes</text>
+<text x="1884" y="70" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="24" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">Ŷ ∈ ℝ<tspan baseline-shift="super" font-size="16">45×4</tspan></text>
+<rect x="1798" y="90" width="110" height="140" rx="4" fill="#cdd8e8" stroke="#7a8aa6" stroke-width="1.5" />
+<rect x="1818" y="102" width="110" height="140" rx="4" fill="#cdd8e8" stroke="#7a8aa6" stroke-width="1.5" />
+<rect x="1838" y="114" width="110" height="140" rx="4" fill="#cdd8e8" stroke="#7a8aa6" stroke-width="1.5" />
+<rect x="1858" y="126" width="110" height="140" rx="4" fill="#cdd8e8" stroke="#7a8aa6" stroke-width="1.5" />
+<rect x="1880" y="168" width="24" height="60" rx="2" fill="none" stroke="#e4352b" stroke-width="3" />
+<text x="1930" y="285" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">• • •</text>
+</g>
+<g id="scene-context">
+<rect x="22" y="332" width="520" height="218" rx="22" fill="#f4f6fb" stroke="#b8c2d6" stroke-width="2" />
+<text x="280" y="360" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="23" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Native Scene Context (IDD-PeD)</text>
+<rect x="210" y="368" width="322" height="28" rx="8" fill="#fbe9ee" stroke="none" stroke-width="0" />
+<text x="236" y="389" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="20" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">Intersection Type (s<tspan baseline-shift="sub" font-size="15">int</tspan>)</text>
+<circle cx="224" cy="382" r="6" fill="#8d62c9"/>
+<rect x="210" y="396" width="322" height="28" rx="8" fill="#fbe9ee" stroke="none" stroke-width="0" />
+<text x="236" y="417" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="20" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">Signalisation Type (s<tspan baseline-shift="sub" font-size="15">sig</tspan>)</text>
+<circle cx="224" cy="410" r="6" fill="#8d62c9"/>
+<rect x="210" y="424" width="322" height="28" rx="8" fill="#fbe9ee" stroke="none" stroke-width="0" />
+<text x="236" y="445" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="20" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">Road Type (s<tspan baseline-shift="sub" font-size="15">road</tspan>)</text>
+<circle cx="224" cy="438" r="6" fill="#8d62c9"/>
+<rect x="210" y="452" width="322" height="28" rx="8" fill="#fbe9ee" stroke="none" stroke-width="0" />
+<text x="236" y="473" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="20" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">Location Type (s<tspan baseline-shift="sub" font-size="15">loc</tspan>)</text>
+<circle cx="224" cy="466" r="6" fill="#8d62c9"/>
+<rect x="210" y="480" width="322" height="28" rx="8" fill="#fbe9ee" stroke="none" stroke-width="0" />
+<text x="236" y="501" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="20" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">Motion Direction (s<tspan baseline-shift="sub" font-size="15">dir</tspan>)</text>
+<circle cx="224" cy="494" r="6" fill="#8d62c9"/>
+<rect x="210" y="508" width="322" height="28" rx="8" fill="#fbe9ee" stroke="none" stroke-width="0" />
+<text x="236" y="529" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="20" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">Observed Occlusion (o)</text>
+<circle cx="224" cy="522" r="6" fill="#8d62c9"/>
+<polygon points="30,470 120,420 210,470 120,520" fill="#9aa3ad"/><polygon points="120,420 210,470 120,520 30,470" fill="none" stroke="#fff" stroke-width="3"/>
+<line x1="75" y1="445" x2="165" y2="495" stroke="#fff" stroke-width="3" stroke-dasharray="8 6"/><line x1="165" y1="445" x2="75" y2="495" stroke="#fff" stroke-width="3" stroke-dasharray="8 6"/>
+</g>
+<line x1="542" y1="440" x2="576" y2="440" stroke="#111" stroke-width="3" marker-end="url(#ah)"/>
+<g id="context-encoder">
+<rect x="580" y="352" width="316" height="178" rx="22" fill="#d9ecfb" stroke="#4a90c9" stroke-width="2" />
+<text x="738" y="388" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Scene-Context Encoder</text>
+<text x="738" y="414" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">(Native IDD-PeD)</text>
+<rect x="604" y="440" width="60" height="70" rx="3" fill="#c79af0" stroke="#8d62c9" stroke-width="1.5" />
+<rect x="622" y="437" width="60" height="70" rx="3" fill="#c79af0" stroke="#8d62c9" stroke-width="1.5" />
+<rect x="640" y="434" width="60" height="70" rx="3" fill="#c79af0" stroke="#8d62c9" stroke-width="1.5" />
+<rect x="658" y="431" width="60" height="70" rx="3" fill="#f2c94c" stroke="#8d62c9" stroke-width="1.5" />
+<rect x="676" y="428" width="60" height="70" rx="3" fill="#f2c94c" stroke="#8d62c9" stroke-width="1.5" />
+<circle cx="790" cy="450" r="12" fill="#c9b3f0" stroke="#7a56c4" stroke-width="2"/>
+<circle cx="822" cy="480" r="12" fill="#c9b3f0" stroke="#7a56c4" stroke-width="2"/>
+<circle cx="850" cy="440" r="12" fill="#c9b3f0" stroke="#7a56c4" stroke-width="2"/>
+<circle cx="870" cy="470" r="12" fill="#c9b3f0" stroke="#7a56c4" stroke-width="2"/>
+<line x1="790" y1="450" x2="822" y2="480" stroke="#7a56c4"/><line x1="822" y1="480" x2="850" y2="440" stroke="#7a56c4"/><line x1="850" y1="440" x2="870" y2="470" stroke="#7a56c4"/>
+</g>
+<line x1="896" y1="440" x2="930" y2="440" stroke="#111" stroke-width="3" marker-end="url(#ah)"/>
+<g id="context-vector">
+<rect x="930" y="398" width="96" height="84" rx="14" fill="#efe3fb" stroke="#8d62c9" stroke-width="2" />
+<text x="978" y="436" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="30" font-weight="bold" font-style="italic" text-anchor="middle" fill="#111">c</text>
+<text x="978" y="466" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">∈ ℝ<tspan baseline-shift="super" font-size="16">32</tspan></text>
+</g>
+<line x1="1026" y1="440" x2="1054" y2="440" stroke="#111" stroke-width="3" marker-end="url(#ah)"/>
+<g id="sage-gate">
+<rect x="1056" y="378" width="250" height="138" rx="18" fill="#fdeab1" stroke="#d1a62d" stroke-width="2" />
+<text x="1181" y="410" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Admission Gate</text>
+<text x="1181" y="442" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" font-style="italic" text-anchor="middle" fill="#111">G (36 → 16 → 2)</text>
+<text x="1181" y="474" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="20" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">hard gate g ∈ {0, 1}</text>
+<text x="1181" y="500" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="20" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">Gumbel-softmax / argmax</text>
+</g>
+<g><rect x="1064" y="334" width="112" height="44" rx="22" fill="#1f3a8a" stroke="#fff" stroke-width="3"/>
+<text x="1120.0" y="365" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" font-style="normal" text-anchor="middle" fill="#fff">SAGE</text>
+</g>
+<polyline points="1200,378 1200,278" fill="none" stroke="#111" stroke-width="3" marker-end="url(#ah)"/>
+<text x="1216" y="340" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="26" font-weight="normal" font-style="italic" text-anchor="start" fill="#111">g</text>
+<line x1="1306" y1="440" x2="1336" y2="440" stroke="#111" stroke-width="3" marker-end="url(#ah)"/>
+<g id="gated-context">
+<rect x="1336" y="398" width="100" height="84" rx="14" fill="#efe3fb" stroke="#8d62c9" stroke-width="2" />
+<text x="1386" y="436" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" font-style="italic" text-anchor="middle" fill="#111">ĉ = g·c</text>
+<text x="1386" y="466" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">∈ ℝ<tspan baseline-shift="super" font-size="16">32</tspan></text>
+</g>
+</svg>

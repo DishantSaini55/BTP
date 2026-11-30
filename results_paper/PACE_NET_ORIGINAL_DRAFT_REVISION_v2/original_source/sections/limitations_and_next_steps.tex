@@ -1,0 +1,13 @@
+\section{Limitations and Conclusion}\label{sec:limits}
+\subsection{Limitations}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+\item \textbf{Scale of the evaluation.} The leakage-free protocol is restricted by the data available: one training video, one validation video and one test video of a single image set, with 24 pedestrian tracks in the test video. Windows overlap and come from the same scene, so test windows are strongly correlated, and the results do not establish generalisation across videos or scenes. Models are trained from scratch on 212 windows.
+\item \textbf{Not comparable with published benchmarks.} Published numbers use the full test split, RAFT flow and fully trained GPU models; no claim is made to outperform MTN, BiTraP or SGNet.
+\item \textbf{Annotated context at inference.} The five static labels are IDD-PeD annotations of each track. In deployment they would have to be produced by a scene-understanding module, and its errors would propagate to the prediction.
+\item \textbf{Gate input range.} The gate receives the normalised last observed box, whose range differs between videos; values far outside the training range may occur at test time.
+\item \textbf{No reduction in computation.} Encoder self-attention sharing reduces parameters but not computation, and the adaptive-fusion models evaluate all candidates before selecting one.
+\item \textbf{Deterministic output.} The stochastic baselines report the best of 20 samples; a single-output model cannot match them without a multimodal output head.
+\end{itemize}
+
+\subsection{Conclusion}
+This paper proposed PACE-Net (Pedestrian trajectory prediction with Admission-gated Context Enrichment), a dual-pathway architecture for pedestrian trajectory prediction in unstructured traffic, built on four components: ROUTE (adaptive context-memory fusion), SAGE (admission gating), MASC (memory augmentation with a gated native scene-context token) and SATIE (selective weight-parameter sharing). The gate can reject the context token per sample, in which case the decoder operates on the motion pathway alone, and SATIE removes $6.07\%$ of the parameters without changing the amount of computation. The evaluation is designed as a controlled comparison under a leakage-free protocol, with the official pre-trained checkpoint excluded because it was trained on the test video; its results, and a validation on the official IDD-PeD split with more data, are required before any claim about accuracy can be made.

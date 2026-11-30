@@ -1,0 +1,8 @@
+﻿\section{Introduction}\label{sec:intro}
+Pedestrian motion forecasting in unstructured traffic is difficult because movement is heterogeneous and the visual environment can include occlusion, rolling traffic and informal crossing behaviour. Rich-input predictors may use images, optical flow, ego motion, maps or neighbouring agents. Those signals can be valuable, but they make it harder to isolate what can be predicted from a short history of pedestrian annotations alone.
+
+This study uses an annotation-only setting: 15 observed absolute-pixel bounding boxes predict the next 45 boxes. The frozen evaluation compares simple deterministic baselines, a linear residual regressor and transformer variants on identical official-test windows. The central question is whether the compact transformer offers a reliable accuracy gain over constant velocity (CV), rather than whether a complex architecture can fit the task.
+
+The evidence supports a comparative conclusion. A ridge residual model is the strongest observed predictor on the frozen test protocol. Two CV-anchored transformers remain close to CV; their small mean gains are not conclusive under seed-paired inference. Sharing encoder attention reduces parameters, but does not establish a neural accuracy win.
+
+The contributions are: (i) a common-window, annotation-only comparison with pooled raw-pixel MSE, center metrics and cluster-aware summaries; (ii) a controlled comparison of constant-position and CV anchors; (iii) five-seed results for the primary neural accuracy candidate and the compact shared-attention candidate; and (iv) a bounded development-only CRAFT-inspired analysis whose numerical and fidelity limits are reported explicitly. The work does not claim state-of-the-art superiority.

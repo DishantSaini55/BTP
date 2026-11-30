@@ -1,0 +1,56 @@
+% Two-column, IEEE-Transactions-style layout. For the final submission replace the
+% class/preamble by \documentclass[journal]{IEEEtran}; the sections are compatible.
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[expansion=false]{microtype}
+\usepackage{booktabs,array,xcolor,amsmath,amssymb,graphicx,caption,float,enumitem,multirow,titlesec}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\captionsetup{font=footnotesize,labelfont=bf,labelsep=period,skip=3pt}
+\setlength{\bibsep}{0pt}\setlength{\itemsep}{0pt}\renewcommand{\bibfont}{\scriptsize}
+% IEEE-like headings
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\thesection.\Alph{subsection}}
+\titleformat{\section}{\centering\normalfont\small\scshape}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalfont\small\itshape}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{10pt}{5pt}\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlength{\parskip}{0pt}\setlength{\parindent}{1em}
+% ---- macros --------------------------------------------------------------
+% ---- model names (always written out in full) ------------------------------
+\usepackage{xspace}
+\usepackage{algorithm}\usepackage{algpseudocode}
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}\algrenewcommand\algorithmicensure{\textbf{Output:}}
+\newcommand{\MTN}{MTN\xspace}
+\newcommand{\CAMTN}{PACE-Net without SATIE\xspace}
+\newcommand{\CAMTNS}{PACE-Net\xspace}
+\newcommand{\DFMTN}{PACE-Net with ROUTE\xspace}
+\newcommand{\DFMTNS}{PACE-Net with ROUTE and SATIE\xspace}
+\newcommand{\ESAS}{encoder self-attention sharing\xspace}
+% ---- verification markers: set \drafttrue to show unresolved items in red ----
+\newif\ifdraft \draftfalse
+\newcommand{\verify}[1]{\ifdraft\textcolor{red}{\textbf{[verify: #1]}}\fi}
+\DeclareMathOperator{\LN}{LN}\DeclareMathOperator{\MHA}{MHA}\DeclareMathOperator{\FFN}{FFN}
+\DeclareMathOperator{\Drop}{Drop}\DeclareMathOperator{\Emb}{Emb}
+\newcommand{\R}{\mathbb{R}}
+\title{\vspace{-0.6em}\Large\bfseries PACE-Net: Admission-Gated Context Enrichment for Pedestrian Trajectory Prediction in Unstructured Traffic}
+\author{\small Author names to be added\\[-2pt]\footnotesize Affiliation to be added}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+\noindent\textit{Abstract}---This paper presents PACE-Net (Pedestrian trajectory prediction with Admission-gated Context Enrichment), a two-pathway architecture for egocentric pedestrian forecasting in unstructured traffic. It retains the original motion pathway, native scene-context encoder, ROUTE alternative fusion, SAGE admission gate, MASC masked memory augmentation, and SATIE selective encoder-attention sharing. A ten-seed from-scratch GP6 evaluation found no reliable accuracy gain for the selected context model over matched MTN: mean test MSE was 4,221.713 $\pm$ 2,406.945 for PACE-Net and 3,265.529 $\pm$ 1,159.104 for MTN (217 windows from one held-out video); the confirmatory paired interval for their planned contrast included zero. A later, explicitly separate annotation-only investigation expanded to 988 training windows, 432 GP7 validation windows, and an official test of 2,615 windows from 13 videos and 861 track clusters. There, AO-RIDGE obtained 2,889.718 px$^2$ MSE, while five-seed AO-2 and AO-3 means were 3,975.058 $\pm$ 82.442 and 3,962.073 $\pm$ 82.551; these reduced-input follow-ups are not PACE-Net. A bounded CRAFT-inspired analysis used frozen AO-3 development activations: rank-4 reconstruction error was 0.175750 on training and 0.371239 on GP7 validation relative to the zero-reconstruction baseline of 1.0, while one displacement-norm deletion-fidelity screen failed. The evidence preserves PACE-Net as the architectural proposal while showing that context modules did not produce consistent accuracy gains and that later annotation-only results cannot be attributed to the full-input model.
+\par\smallskip\noindent\textit{Index Terms}---Pedestrian trajectory prediction, unstructured traffic, scene context, admission gating, adaptive fusion, transformer, weight sharing, IDD-PeD.
+\end{abstract}
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/proposed_methodology}
+\input{sections/experimental_results}
+\input{sections/extended_investigation}
+\input{sections/ablation_study}
+\input{sections/qualitative_analysis}
+\input{sections/limitations_and_next_steps}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,37 @@
+\section{Ablation Study}\label{sec:ablation}
+The proposed model has three separable ingredients: the scene information itself, the SAGE admission gate, and SATIE encoder self-attention sharing; ROUTE (adaptive context-memory fusion) is the alternative way of using the scene information. This section specifies the ablations designed to attribute any effect to each component. All of them use the leakage-free protocol of Sec.~\ref{sec:results}, the same seeds, and the MTN baseline trained in that protocol; results from different protocols are never merged into one ranking.
+
+\subsection{Component Inventory}
+\begin{table*}[t]
+\centering
+\caption{Components of the proposed model, the question each ablation answers, and the comparison used.}
+\label{tab:inventory}
+\footnotesize
+\begin{tabular}{p{3.6cm}p{5.6cm}p{6.6cm}}
+\toprule
+Component & Question & Comparison\\
+\midrule
+Gated scene-context token & Does native scene and occlusion information help? & MTN vs.\ \CAMTN\\
+Context fields & Which of the six cues matter? & \CAMTN vs.\ \CAMTN without one field\\
+SAGE admission gate & Is per-sample admission better than always adding the token? & Learned gate vs.\ always open vs.\ always closed, with admission rate and error on admitted vs.\ rejected samples\\
+Gate relaxation & Does the discrete decision matter? & Hard Gumbel-softmax vs.\ sigmoid gate\\
+Sharing scope & Which sub-modules can be tied safely? & None / decoder source-attention variants / encoder self-attention / encoder and decoder\\
+SATIE (encoder self-attention sharing) & Does tying encoder self-attention help? & \CAMTN vs.\ \CAMTNS, plus controls\\
+ROUTE (adaptive context-memory fusion) & Is richer fusion better than a single token? & \CAMTN vs.\ \DFMTN\\
+Interaction & Do sharing and fusion combine? & $2{\times}2$ factorial design\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Design of the Ablations}
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+\item \textbf{Baseline in the same protocol.} Train MTN (133,700 parameters) with ten seeds to place MTN, \CAMTN and \CAMTNS on a common footing and to test the context effect statistically, together with constant-position and constant-velocity extrapolation as reference predictors.
+\item \textbf{Leave-one-out context fields.} Remove each of the six cues in turn (and all static labels together) to rank their contribution, e.g.\ whether occlusion alone explains most of any gain.
+\item \textbf{Gate ablation.} Compare the learned gate with an always-open and an always-closed gate, and report the fraction of test samples admitted and the error on admitted versus rejected samples. Because a model trained with the learned gate is not trained for the always-closed condition, the always-closed variant should also be trained separately.
+\item \textbf{Gate relaxation.} Compare the hard straight-through Gumbel-softmax gate with a soft sigmoid gate.
+\item \textbf{Sharing scope and granularity.} Compare sharing none, the decoder source-attention projections (three variants), the encoder self-attention (SATIE) and the whole encoder and decoder; share the projections in subsets (e.g.\ only $Q,K$) or across two of the three layers; and add two controls, independent weights with a shared initialisation and a narrower unshared model with 130,694 parameters, to separate the regularising effect of tying from simple parameter reduction. Sharing decoder self-attention is impossible because the decoder has no self-attention.
+\item \textbf{Factorial design.} Cross the context integration (gated token or adaptive fusion) with encoder self-attention sharing to estimate both main effects and their interaction.
+\item \textbf{Stratified error analysis.} Report errors by occlusion state, signalised versus unsignalised scenes, intersection type and ego speed, as in the benchmark analysis of~\citep{iddped2025}.
+\item \textbf{Full benchmark.} Repeat the main comparison on the official 70/30 split with RAFT optical flow and GPU training, so that the results become comparable with the published numbers in Table~\ref{tab:prior}.
+\end{enumerate}
+Inference uses seed-level paired tests with Holm correction for pre-stated hypotheses (the gated token versus MTN; SATIE versus the unshared model), and all other comparisons are reported as exploratory.

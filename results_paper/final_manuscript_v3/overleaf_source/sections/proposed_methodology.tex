@@ -1,0 +1,39 @@
+\section{Proposed Method}\label{sec:method}
+\subsection{Problem formulation}
+For each pedestrian track, the input is $X\in\mathbb{R}^{15\times4}$, containing 15 consecutive axis-aligned bounding boxes in absolute-pixel $xyxy$ format. The target is $Y\in\mathbb{R}^{45\times4}$, the next 45 boxes. At the dataset's 30-FPS convention, this corresponds to 0.5 s of observation and 1.5 s of prediction. The protocol uses annotated geometry only; image pixels, scene maps, optical flow, ego speed, other-agent features, and future-derived inputs are excluded.
+
+\subsection{Dataset protocol and sample construction}
+The official-test set contains 2,615 eligible windows from GP3, GP5, GP8, and GP9, spanning 13 videos and 861 $(video,track)$ clusters. A candidate sequence comprises 60 valid consecutive annotated frames and uses a stride of 30 frames. Invalid, outside-frame, malformed, or non-positive-area boxes break a segment; no interpolation is performed. Every evaluated model uses the same saved sample IDs and order. Train-only normalization is frozen for fitted models, and neural confirmation uses seeds 20260928--20260932.
+
+\begin{figure*}[t]\centering\includegraphics[width=.96\textwidth]{diagrams/overall_comparative_framework.png}\caption{Evaluation design. The annotation-only test compares six frozen model identities on matched windows; the CRAFT-inspired analysis is a separate development-only branch using saved AO-3 activations.}\label{fig:framework}\end{figure*}
+
+\subsection{Deterministic forecasting anchors}
+The constant-position baseline repeats the final observed box. The constant-velocity baseline estimates each coordinate's velocity from the final and third-to-final observations,
+\begin{equation}
+ v=\frac{x_{15}-x_{13}}{2},\qquad \hat{x}_{15+k}=x_{15}+kv,\quad k=1,\ldots,45.
+\end{equation}
+AO-1 predicts a correction around the constant-position anchor. AO-2 and AO-3 predict a correction around the CV anchor. This common residual formulation makes the anchor contribution directly interpretable within the evaluated variants.
+
+\subsection{AO-2 and AO-3 transformer predictors}
+Each box is projected from four coordinates to $d=32$ and combined with sinusoidal positional encoding. The encoder has three layers, each using four-head self-attention and a ReLU feed-forward block $32\rightarrow128\rightarrow32$. The decoder consumes 45 zero-box queries and applies three cross-attention/feed-forward layers to the encoder memory; there is no decoder target self-attention. A final $32\rightarrow4$ generator predicts a correction at each future step. With normalized inputs, the prediction is $\hat{Y}=A(X)+g_\theta(X)$, where $A$ is the selected deterministic anchor; the frozen inverse normalization is then applied.
+
+AO-2 has 76,804 unique trainable parameters. AO-3 reuses the same encoder self-attention weights at all three encoder layers, while the attention computation still executes at each layer. Feed-forward and normalization parameters remain independent. AO-3 has 68,356 trainable parameters (8,448 fewer, or 11.0\%). The model configuration and checkpoints were frozen before official-test evaluation.
+
+\begin{figure*}[t]\centering\includegraphics[width=.88\textwidth]{diagrams/cv_anchored_transformer.png}\caption{CV-anchored trajectory transformer. The generator predicts a normalized correction added to the CV forecast before inverse normalization.}\label{fig:ao}\end{figure*}
+\begin{figure*}[t]\centering\includegraphics[width=.82\textwidth]{diagrams/satie_parameter_sharing.png}\caption{AO-3 ties encoder self-attention parameters across layers; feed-forward and normalization parameters remain layer-specific.}\label{fig:satie}\end{figure*}
+
+\subsection{Ridge residual forecasting}
+The ridge regressor uses 64 features: 60 normalized observed coordinates represented relative to the last box, together with the final normalized box. Inputs are standardized using training statistics. Its 180-dimensional target is the future trajectory residual relative to the normalized CV forecast. Given standardized design matrix $Z$ and centered residual targets $R-\bar r$, the fitted predictor is
+\begin{equation}
+ W=(Z^\top Z+\alpha I)^{-1}Z^\top(R-\bar r),\qquad f_\alpha(z)=\bar r+zW.
+\end{equation}
+The frozen regularization parameter is $\alpha=100$, selected from a predefined grid on GP7 validation data. Composition is performed entirely in normalized coordinates, $\hat{Y}_{px}=\mathcal{N}^{-1}(\mathrm{CV}(\mathcal{N}(X))+f_{100}(z(X)))$, followed by the single frozen inverse normalization. The validation-selected status is carried through all interpretation.
+
+\begin{figure*}[t]\centering\includegraphics[width=.82\textwidth]{diagrams/ridge_residual_forecasting.png}\caption{Ridge residual path after the coordinate-consistency correction. The CV anchor and learned residual are composed in normalized coordinates.}\label{fig:ridge}\end{figure*}
+
+\subsection{Metrics and statistical comparisons}
+The primary metric is pooled coordinate MSE over all $N$ samples, 45 forecast steps, and four coordinates:
+\begin{equation}
+ \mathrm{MSE}=\frac{1}{180N}\sum_{n=1}^{N}\sum_{t=1}^{45}\sum_{c=1}^{4}(\hat{y}_{ntc}-y_{ntc})^2.
+\end{equation}
+C-MSE is the mean squared Euclidean error of bounding-box centers across future steps; CF-MSE is center error at the final step. All metrics are in raw-pixel-squared units. Macro-video and macro-track summaries average within a video or $(video,track)$ cluster before averaging units. Neural comparisons use paired seed differences on identical test membership, with 95\% $t$ intervals across five fit realizations. Separate 10,000-replicate track-cluster bootstrap intervals condition on the observed 861 clusters. Deterministic-model comparisons have no seed-based interval.

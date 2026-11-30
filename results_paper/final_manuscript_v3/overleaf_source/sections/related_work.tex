@@ -1,0 +1,15 @@
+\section{Related Work}\label{sec:related}
+\subsection{Egocentric pedestrian forecasting}
+Trajectory prediction has been studied with recurrent, social, goal-conditioned, and attention-based models. Social LSTM and Social GAN model interactions between nearby agents~\citep{alahi2016sociallstm,gupta2018socialgan}; Trajectron++ incorporates heterogeneous agent state and dynamics~\citep{salzmann2020trajectron}; and endpoint-conditioned and stepwise goal models explicitly reason about likely destinations~\citep{lee2020pecnet,wang2022sgnet}. These methods differ in their input requirements, prediction distributions, and evaluation conventions, so their published numbers cannot be directly ranked against the annotation-only protocol used here.
+
+\subsection{Transformers and IDD-PeD}
+Transformer predictors use attention to represent temporal dependencies and, in some cases, interactions among agents. MTN is a relevant reference because it was evaluated on IDD-PeD~\citep{yin2021mtn,bokkasam2025iddped}. The present experiment is deliberately narrower: all predictors receive the same observed bounding-box sequence and no image-derived context. Accordingly, this study does not claim that its results supersede multimodal or goal-conditioned methods.
+
+\subsection{Physical anchors and residual learning}
+Simple extrapolators provide useful controls when observations are short and annotation-only. Constant velocity extrapolates recent displacement; a residual model can then learn a correction around that forecast. This decomposition preserves a transparent baseline path while testing whether a fitted correction contributes additional predictive value. Here, both ridge and AO-2/AO-3 are evaluated as corrections in normalized coordinates, with the frozen inverse normalization applied after composition.
+
+\subsection{Parameter sharing and compact predictors}
+Sharing parameters across repeated transformer blocks can reduce model size, although parameter reduction alone does not establish better generalization. In AO-3, the encoder's self-attention module is reused at each of three layers, while feed-forward and normalization parameters remain layer-specific. The comparison with AO-2 isolates this sharing choice within the frozen architecture. Five training seeds provide a view of fit variability, but do not substitute for independent datasets or traffic conditions.
+
+\subsection{Concept factorization and explanation fidelity}
+CRAFT recursively factorizes nonnegative activations into concepts and studies their relevance through interventions and fidelity measures~\citep{fel2023craft}. Applying this image-oriented method to trajectory transformers requires care: hidden states may be signed, temporal indices must stay aligned, and regression outputs are vector-valued. Our exploratory analysis uses actual ReLU feed-forward activations from a frozen AO-3 checkpoint and explicitly defined scalar outputs on development data. It does not claim a full reproduction of CRAFT, validated motion semantics, implicit-differentiation maps, or human-utility evidence.

@@ -1,0 +1,40 @@
+\section{Models and Evaluation Protocol}\label{sec:method}
+\subsection{Problem formulation and frozen data protocol}
+For each sample, the input is $X\in\mathbb{R}^{15\times4}$, an observed history of absolute-pixel $xyxy$ boxes, and the target is $Y\in\mathbb{R}^{45\times4}$. Windows contain 60 consecutive valid annotated frames and are sampled with stride 30 under a 30-FPS convention. Malformed, out-of-frame, outside, or non-positive-area boxes break a segment; no interpolation is applied. There are no image pixels, scene maps, optical flow, ego-speed, other-agent, or future-derived inputs. Train-only normalization is frozen for fitted predictors.
+
+The official test comprises 2,615 eligible windows from GP3, GP5, GP8 and GP9: 13 videos and 861 $(video,track)$ clusters. Every model uses the same sample IDs and order. We use the canonical corrected Phase 6B v2 predictions and the validated v3 summaries.
+
+\begin{figure*}[t]\centering\includegraphics[width=.96\textwidth]{diagrams/overall_comparative_framework.png}\caption{Comparative framework. The annotation-only test compares six frozen models; CRAFT-inspired analysis is restricted to AO-3 development data.}\label{fig:framework}\end{figure*}
+
+\subsection{Deterministic baselines and residual regression}
+The constant-velocity model extrapolates each box coordinate using the average displacement over the last two observed steps:
+\begin{align}
+ v &= (x_{15}-x_{13})/2,\\
+ \hat{x}_{15+k} &= x_{15}+kv,\quad k=1,\ldots,45.
+\end{align}
+AO-CP repeats the last observed box. AO-1 is a transformer correction around a constant-position anchor; AO-2 and AO-3 use the CV anchor.
+
+AO-RIDGE forms 64 inputs: 60 normalized observed coordinates relative to the last box plus the last normalized box. Features are standardized using training statistics. Ridge predicts a 180-dimensional future residual relative to the normalized CV forecast. With standardized design $Z$ and centered residual targets $R-\bar r$,
+\begin{equation}
+ W=(Z^\top Z+\alpha I)^{-1}Z^\top(R-\bar r),\quad f_\alpha(z)=\bar r+zW.
+\end{equation}
+The frozen alpha is 100, selected from the predefined grid on GP7 validation. The prediction is formed as $\hat Y_{px}=\mathcal{N}^{-1}(\mathrm{CV}(\mathcal{N}(X))+f_{100}(z(X)))$, applying the train-only inverse normalization once. This validation-selected status is retained in interpretation.
+
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{diagrams/ridge_residual_forecasting.png}\caption{Corrected ridge path; CV and residual are combined in normalized coordinates.}\label{fig:ridge}\end{figure}
+
+\subsection{Annotation-only transformer variants}
+Each model projects four-coordinate boxes to $d=32$, adds sinusoidal positional encoding, and applies a three-layer encoder with four-head self-attention and a ReLU feedforward block $32\rightarrow128\rightarrow32$. The decoder uses 45 zero-box queries and three cross-attention/feedforward layers against encoder memory; it has no target self-attention. A linear $32\rightarrow4$ generator predicts the correction added to the selected anchor. Dropout is 0.1. In normalized coordinates the output is $\hat Y=A(X)+g_\theta(X)$, followed by the frozen inverse normalization.
+
+AO-2 has 76,804 unique trainable parameters. AO-3 ties the same encoder self-attention module across all three encoder layers; the attention module is executed three times, while feedforward and normalization weights remain layer-specific. AO-3 has 68,356 parameters. AO-2 is the predeclared primary neural accuracy candidate, and AO-3 is the compact candidate.
+
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{diagrams/cv_anchored_transformer.png}\caption{CV-anchored transformer dimensions and data paths.}\label{fig:ao}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{diagrams/satie_parameter_sharing.png}\caption{AO-3 shares encoder self-attention parameters; FFNs and normalization remain independent.}\label{fig:satie}\end{figure}
+
+\subsection{Metrics and uncertainty}
+The primary metric is pooled MSE over all $N$ samples, 45 target steps and four coordinates:
+\begin{equation}
+\mathrm{MSE}=\frac{1}{180N}\sum_{n=1}^{N}\sum_{t=1}^{45}\sum_{c=1}^{4}(\hat y_{ntc}-y_{ntc})^2.
+\end{equation}
+Let $c_{nt}$ be the box centre. C-MSE averages squared Euclidean centre error across all future steps, while CF-MSE uses only step 45. Values are in raw pixel-squared units. Horizon MSE is reported at steps 1, 15, 30 and 45. Macro-video and macro-track metrics average within video or $(video,track)$ cluster first.
+
+Neural seed comparisons use paired differences over five repeated training realizations on the same test membership; 95\% $t$ intervals do not treat seeds as independent test sets. A separate 10,000-replicate bootstrap resamples complete video-track clusters and is conditional on the observed test clusters. No equivalence claim is made.

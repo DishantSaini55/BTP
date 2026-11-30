@@ -1,0 +1,14 @@
+﻿\section{Limitations and Conclusion}\label{sec:limits}
+\subsection{Limitations}
+This study conditions on one benchmark, the frozen annotation-only 15/45 protocol and 13 official-test videos. The windows overlap, and neither five seed fits nor 861 observed test clusters establish generalization to new datasets or broader video populations. Ridge alpha was selected using the fixed GP7 validation videos. Test data did not select alpha, but its result should be interpreted with this model-selection history visible. The CV rule may also be sensitive to annotation noise and fixed-camera geometry.
+
+The canonical official-test bundle stores per-window errors and identifiers but no observed, future or predicted box-coordinate arrays. Therefore trajectory overlays and successful/failed forecast trace examples cannot be reconstructed from existing official-test outputs without rerunning inference. We did not rerun inference or fabricate those traces. Historical E1 visualizations concern a different model/input family and are not substituted for AO evidence.
+
+The CRAFT-inspired analysis is exploratory, limited to one frozen AO-3 checkpoint, a small 32-window sensitivity sample and one activation branch. The failed deletion screen and C1 convergence warning constrain interpretation. The HIVE-style materials are a study design only: there are no participants or responses. Any later human study needs institutional ethics review, dataset-owner permission, privacy review, approved consent and preregistration.
+
+Published methods use different inputs, data splits, forecast representations, stochastic candidate rules or metrics, so this paper does not claim state-of-the-art superiority. Author and institutional metadata remain placeholders for supervisor review.
+
+\subsection{Architecture identity and conclusion}
+AO-3 may retain PACE-Net as a project label only if ``Physics-Anchored Compact Encoding Network'' is defined narrowly: physics-anchored refers to a constant-velocity output anchor, and compact encoding refers to tied encoder self-attention parameters. It does not denote learned physical laws. This manuscript uses AO-3 as the technical model identifier. Historical SAGE, MASC and ROUTE studies are not components of the final annotation-only predictor and are not presented as demonstrated accuracy gains.
+
+On the frozen IDD-PeD official test, ridge regression is the strongest observed predictor, with 27.707\% lower MSE than CV. AO-2 and AO-3 remain close to CV and do not show a seed-level conclusive improvement. AO-3 reduces parameters by 11.0\% relative to AO-2 without a conclusive seed-level accuracy difference. The bounded temporal factorization offers numerical diagnostics but not validated semantic explanations or human utility. The practical conclusion is to report strong classical baselines, protocol boundaries and uncertainty alongside transformer results.

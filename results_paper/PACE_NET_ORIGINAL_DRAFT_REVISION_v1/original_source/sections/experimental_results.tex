@@ -1,0 +1,44 @@
+\section{Experiments}\label{sec:results}
+
+\subsection{Dataset}
+The evaluation uses IDD-PeD~\citep{iddped2025}, a pedestrian dataset recorded in unstructured Indian traffic. It contains over 5,000 annotated pedestrians in continuous videos of 45\,s to 10\,min, a median ego speed of 30\,km/h, day and night scenes, per-track behavioural, scene and location annotations, and occlusion labels following the PIE convention. Compared with PIE and JAAD, pedestrians interact with dense traffic without lane discipline and signalisation is often absent, so motion-only trajectory predictors degrade strongly~\citep{iddped2025}. The official protocol uses a 70/30 train/test split, an observation window of 0.5\,s and a prediction horizon of 1.5\,s.
+
+\subsection{Evaluation Metrics and Implementation Details}
+All errors are in squared pixels. For predicted boxes $\hat{\mathbf{Y}}$ and ground truth $\mathbf{Y}$ over $H{=}45$ steps, with $\mathbf{c}_t$ the box centre,
+\begin{align}
+\mathrm{MSE}&=\tfrac1{4H}\textstyle\sum_{t=1}^{H}\|\hat{\mathbf{y}}_t-\mathbf{y}_t\|_2^2,\\
+\mathrm{C\text{-}MSE}&=\tfrac1{2H}\textstyle\sum_{t=1}^{H}\|\hat{\mathbf{c}}_t-\mathbf{c}_t\|_2^2,\\
+\mathrm{CF\text{-}MSE}&=\tfrac12\|\hat{\mathbf{c}}_H-\mathbf{c}_H\|_2^2,
+\end{align}
+where C-MSE is the centre MSE over all steps and CF-MSE the centre error at the final step (1.5\,s). The normalisation follows the evaluation routine of the implementation, which is identical for all models. The official IDD-PeD evaluation script reports MSE and C-MSE; CF-MSE is an explicit extension of it in the present implementation.
+
+\paragraph{Leakage-free protocol.} The official MTN checkpoint was trained on the official training sets of IDD-PeD, which include all videos of \texttt{gp\_set\_0006}. Any model initialised from it and evaluated on a video of that set would therefore be evaluated on data seen in pre-training. All models in this study are consequently trained \emph{from scratch}, including the MTN baseline, with a video-level split inside \texttt{gp\_set\_0006}: training on \texttt{gp\_set\_0006\_vid\_0002} (212 windows), validation on \texttt{gp\_set\_0006\_vid\_0001} (43 windows ending before frame 4000) and testing on \texttt{gp\_set\_0006\_vid\_0003} (217 windows from 24 pedestrian tracks). A window consists of 60 consecutive frames (15 observed, 45 predicted) with a fixed stride of 30 frames, so that adjacent windows overlap by at most 50\%. The split rule was fixed before any flow computation or model execution; no video appears in more than one role. Optical flow is computed with the CPU Farneb\"ack method~\citep{farneback2003} with one fixed configuration, input normalisation statistics are computed on the training windows only, and training uses the Adam optimiser with learning rate $10^{-3}$, batch size 8, an unweighted box MSE loss, a maximum of 50 epochs, and early stopping with patience 10 on the validation MSE; the checkpoint with the lowest validation error is evaluated once on the test set. Ten random seeds (20260928--20260937) are used for every model. All models see the same data, flow cache and training recipe, so that differences can be attributed to the architecture and the seed.
+
+\subsection{Model Sizes}
+Table~\ref{tab:budget} lists the number of trainable parameters of the evaluated models, obtained by instantiating each model. SATIE reduces the number of parameters of the encoder self-attention from 12,672 to 4,224 (a saving of 8,448). Its computation is unchanged: the encoder self-attention costs 227,520 multiply--accumulate operations per sample (75,840 per layer) with or without sharing, because the three self-attention calls are still executed.
+
+
+\subsection{Quantitative Results}
+The quantitative comparison of the five models under the leakage-free protocol, with paired statistics over ten seeds, is the subject of the revised evaluation and is not included in this version of the manuscript. No result obtained from models initialised from the official checkpoint is reported, because the test video belongs to the checkpoint's training split.
+
+\subsection{Reference Results on the Official Benchmark}
+Table~\ref{tab:prior} lists the published IDD-PeD trajectory benchmarks~\citep{iddped2025}: the deterministic PIETraj~\citep{rasouli2019pie} and MTN~\citep{yin2021mtn} and the stochastic BiTraP~\citep{yao2021bitrap} and SGNet~\citep{wang2022sgnet}, which report the best of 20 samples. Other recent egocentric predictors are not included because they report PIE and JAAD only and release no code (Table~\ref{tab:extra}).
+
+\begin{table}[t]
+\centering
+\caption{Published results on IDD-PeD (MSE, C-MSE, CF-MSE at 1.5\,s, squared pixels), copied from Table~III of~\citep{iddped2025} (official 70/30 split, RAFT flow, GPU training). They are shown for reference only and are not comparable with results obtained under the protocol of this paper.}
+\label{tab:prior}
+\scriptsize\resizebox{\columnwidth}{!}{%
+\begin{tabular}{p{4.7cm}lrrr}
+\toprule
+Method & Type & MSE & C-MSE & CF-MSE\\
+\midrule
+PIETraj~\citep{rasouli2019pie} & deterministic & 2181 & 1979 & 8960\\
+MTN~\citep{yin2021mtn} & deterministic & 1652 & 1489 & 6668\\
+BiTraP~\citep{yao2021bitrap} & stochastic (best of 20) & 338 & 200 & 638\\
+SGNet~\citep{wang2022sgnet} & stochastic (best of 20) & 310 & 190 & 531\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The stochastic BiTraP and SGNet report the best of 20 sampled futures and are goal-conditioned, whereas the proposed model outputs a single trajectory; a numerical comparison with them requires the same single-hypothesis output or an identical best-of-$K$ protocol, and is not made here.

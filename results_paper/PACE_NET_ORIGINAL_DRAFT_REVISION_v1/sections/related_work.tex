@@ -1,0 +1,91 @@
+\section{Related Work}\label{sec:related}
+This section traces how pedestrian trajectory prediction has developed, identifies the limitations that remain in unstructured traffic, and states how each proposed component responds to them. The limitations are numbered L1--L5 and are summarised against the contributions in Table~\ref{tab:gaps}.
+
+\subsection{From Social Models to Egocentric Prediction}
+Early learning-based predictors treated a pedestrian as a sequence and modelled interaction between pedestrians. Social LSTM~\citep{alahi2016social} pooled the hidden states of neighbouring pedestrians, Social GAN~\citep{gupta2018socialgan} added adversarial training to produce several plausible futures, Social-STGCNN~\citep{mohamed2020stgcnn} replaced pooling by spatio-temporal graph convolutions, and Trajectron++-style models~\citep{salzmann2020trajectron} extended the generative formulation to heterogeneous agents. These models were developed for a fixed, bird's-eye view in which the positions of all agents are available, and their strength lies in modelling social interaction. They are not designed for an \emph{egocentric} setting, where a vehicle-mounted camera observes a pedestrian whose bounding box is influenced by the vehicle's own motion. Egocentric benchmarks, namely JAAD~\citep{rasouli2017jaad} and PIE~\citep{rasouli2019pie}, therefore added ego-vehicle speed and, later, optical flow as inputs, and PIE introduced a joint intention and trajectory baseline (PIETraj) built on recurrent networks. Surveys of the area~\citep{rasouli2020survey} note that the interaction between vehicle and pedestrian, and not only pedestrian--pedestrian interaction, is what matters for driving.
+
+\textbf{Remaining limitation (L1).} Both families were developed and evaluated on data from structured traffic. When IDD-PeD was released, the error of established predictors on it was markedly higher than on PIE~\citep{iddped2025}, which indicates that cues that suffice under lane discipline, signals and crosswalks are insufficient when pedestrians walk along the carriageway, cross diagonally and hesitate.
+
+\subsection{Transformer and Goal-Conditioned Predictors}
+Attention-based models replaced recurrence to capture longer dependencies. Transformer forecasters for trajectories~\citep{giuliari2021transformer} and socio-temporal transformers such as AgentFormer~\citep{yuan2021agentformer} showed that self-attention is competitive with recurrent models. For egocentric prediction, MTN~\citep{yin2021mtn} used a multimodal transformer over bounding boxes, ego speed and optical flow with a deterministic decoder, and this combination is the strongest purely deterministic baseline reported on IDD-PeD~\citep{iddped2025}. A second line of work reduces uncertainty about the intended destination: endpoint-conditioned prediction~\citep{mangalam2020pecnet}, BiTraP~\citep{yao2021bitrap} with bidirectional goal estimation and SGNet~\citep{wang2022sgnet} with stepwise goal prediction. These stochastic models report the best of several sampled trajectories and obtain much lower errors on IDD-PeD than the deterministic models (Table~\ref{tab:prior})~\citep{iddped2025}, but best-of-$K$ numbers measure the quality of a set of hypotheses rather than of a single committed forecast, and the downstream planner still has to choose among them.
+
+\textbf{Remaining limitation (L2).} Compact deterministic transformers rely on motion evidence alone. When a pedestrian pauses or changes direction, the motion history carries little information about the intended path, and no additional evidence about the \emph{situation} of the pedestrian is available to the model. Goal-conditioned methods address this by sampling several futures, not by supplying more evidence about the scene.
+
+\subsection{Scene Context for Pedestrian Behaviour}
+A natural response is to add scene context. Stacked recurrent models fused several contextual features for action anticipation, PedFormer~\citep{rasouli2022pedformer} modulates cross-modal attention and learns intention and trajectory jointly with gated multitask learning, and the dual-task model of Sharma et al.~\citep{sharma2025dual} fuses pedestrian regions of interest, scene attributes and past trajectories, refines cross-modal features with a progressive denoising attention module, trains with counterfactual manipulation of regions and segmentation maps, and predicts trajectories with a conditional variational autoencoder. These systems show that context helps for crossing intention and trajectory prediction. They also share three properties: context is injected by \emph{image-level features} (regions of interest, segmentation maps) that require an additional perception network; it is injected \emph{unconditionally}, so an uninformative or noisy context influences every sample; and the evaluation is on PIE and JAAD, i.e.\ structured traffic.
+
+\textbf{Remaining limitation (L3).} It is not established how \emph{lightweight, native annotations} such as the intersection type, signalisation, road type, location type, motion direction and occlusion state provided by IDD-PeD can be injected into a compact attention model (i)~without altering the motion representation that is already learned and (ii)~without harming samples for which the context is uninformative. Context that cannot be switched off is a liability precisely in unstructured scenes, where the same label (for example an unsignalised junction) may or may not matter.
+
+\subsection{Adaptive Fusion and Gating}
+Selecting among computations per input has a long history in conditional computation. Hard and soft gates choose experts in sparsely-gated mixtures~\citep{shazeer2017moe}; discrete decisions are made trainable by the Gumbel-softmax relaxation~\citep{jang2017gumbel} and straight-through estimators~\citep{bengio2013ste}; and dynamic multimodal fusion~\citep{xue2022dynmm} chooses among fusion operations for each input of a multimodal model. These ideas have, to the authors' knowledge, not been applied to the fusion of static scene labels with a trajectory memory in egocentric pedestrian prediction, and their benefit when the amount of training data is small is untested; in the present study adaptive fusion adds parameters (Sec.~\ref{ssec:fusion}) without reducing computation, since all candidates are evaluated before one is selected.
+
+\textbf{Remaining limitation (L4).} A fusion mechanism for context needs a guaranteed way to fall back to the motion-only prediction, and it needs to be evaluated under a matched protocol to establish whether the extra flexibility pays off.
+
+\subsection{Parameter Sharing and Compact Models}
+Models for pedestrian prediction are deployed on vehicles with limited memory and are trained on small datasets, so parameter efficiency matters. Sharing weights across layers reduces the parameter count and can regularise training: Universal Transformers~\citep{dehghani2019universal} repeat a single layer and ALBERT~\citep{lan2020albert} shares parameters across all layers. These studies share \emph{whole layers} (or all sub-modules) in large language-understanding models. In a multimodal encoder with two interacting streams, layers play different roles: the self-attention refines the same representation at every depth, whereas the source and cross attention exchange information between streams whose content changes with depth. It is therefore unclear which sub-modules can be tied safely, and sharing everything may harm accuracy, which the ablation study (Sec.~\ref{sec:ablation}) is designed to test.
+
+\textbf{Remaining limitation (L5).} A compact multimodal predictor has no principled way to reduce its parameters, and adding a context pathway increases them further.
+
+\subsection{Recent Egocentric Predictors Without IDD-PeD Results}
+Several recent egocentric predictors are close to the setting of this paper but cannot be placed in Table~\ref{tab:prior}. ENCORE~\citep{rasouli2023encore} proposes a scale- and motion-aware model together with a benchmarking paradigm for egocentric pedestrian trajectory prediction, TrajMamba~\citep{peng2026trajmamba} guides a state-space (Mamba) model with ego-motion, the multi-stage goal-driven network of Wu et al.~\citep{wu2024msgd} predicts goals in stages, and PTINet~\citep{munir2024ptinet} learns pedestrian intent and trajectory jointly from context features. As far as the cited papers state, all of them report results on PIE and JAAD (PTINet additionally on TITAN), and none reports results on IDD-PeD. The pages consulted by the authors link no public implementation for ENCORE, TrajMamba or the multi-stage network, and PTINet's code expects image-derived inputs (keypoints, head orientation, scene and demographic attributes) that the IDD-PeD annotations used here do not provide. These methods are therefore listed in Table~\ref{tab:extra} for completeness but are \emph{not} evaluated: placing numbers from PIE or JAAD next to IDD-PeD results would compare different datasets, and re-implementing them without official code would not reproduce the published models. A fair comparison with them requires released code and an adapter to IDD-PeD, which is left as future work.
+
+\begin{table}[t]
+\centering
+\caption{Additional egocentric predictors identified in the literature and why they are not compared numerically. ``Code'' states whether the consulted paper links an implementation.}
+\label{tab:extra}
+\scriptsize\resizebox{\columnwidth}{!}{%
+\begin{tabular}{p{2.6cm}p{2.1cm}p{1.6cm}p{2.9cm}}
+\toprule
+Method & Datasets reported & Code & Evaluated on IDD-PeD\\
+\midrule
+ENCORE~\citep{rasouli2023encore} & PIE, JAAD & none linked & No (no code, other datasets)\\
+TrajMamba~\citep{peng2026trajmamba} & PIE, JAAD & none linked & No (no code, other datasets)\\
+Multi-stage goal-driven network~\citep{wu2024msgd} & PIE, JAAD & none linked & No (no code, other datasets)\\
+PTINet~\citep{munir2024ptinet} & JAAD, PIE, TITAN & public, needs image-derived inputs & No (inputs unavailable)\\
+PedFormer~\citep{rasouli2022pedformer} & PIE, JAAD & none linked & No (no code, other datasets)\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Positioning of the Present Contributions}
+Table~\ref{tab:gaps} relates each limitation to the component that addresses it. The proposed architecture is deterministic, so that the effect of scene context and of parameter sharing can be isolated from the effect of a stochastic decoder; it is positioned as complementary to goal-conditioned sampling and not as a replacement. Native annotations replace image-level context features (L3), SAGE and the source mask of MASC provide an exact fallback to the motion-only prediction (L3, L4), ROUTE supplies a learned choice of fusion operation to be evaluated under a matched protocol (L4), MASC lets every decoder layer read the context through the attention it already uses (L2, L3), and SATIE offsets the added parameters (L5). Whether these remedies are sufficient is a matter of evidence, which Secs.~\ref{sec:results} and~\ref{sec:ablation} are designed to provide.
+
+\begin{table*}[t]
+\centering
+\caption{Limitations of earlier approaches in unstructured traffic and the proposed components that address them.}
+\label{tab:gaps}
+\scriptsize
+\begin{tabular}{p{0.3cm}p{4.9cm}p{4.4cm}p{5.5cm}}
+\toprule
+ & Limitation of earlier approaches & Where it arises & Proposed response\\
+\midrule
+L1 & Developed on structured-traffic data; performance drops on IDD-PeD & Social models, PIETraj, MTN~\citep{iddped2025} & Evaluation on IDD-PeD with native, unstructured-traffic annotations\\
+L2 & Motion-only evidence is weak when pedestrians hesitate or turn & Deterministic transformers~\citep{yin2021mtn}; goal sampling gives hypotheses, not evidence & Native scene-context token added to the decoder memory (MASC)\\
+L3 & Context needs image-level features and is injected unconditionally & PedFormer, dual-task CVAE model~\citep{rasouli2022pedformer,sharma2025dual} & Native labels; SAGE admission gate with exact fallback through the source mask (MASC)\\
+L4 & Fusion operation is fixed; no fallback; benefit of adaptivity untested & Fixed fusion; dynamic fusion in other domains~\citep{xue2022dynmm} & ROUTE, adaptive fusion, to be compared in a matched factorial design\\
+L5 & Parameter growth; unclear which sub-modules can be tied & Whole-layer sharing~\citep{dehghani2019universal,lan2020albert} & SATIE: sharing of encoder self-attention only ($-6.07\%$)\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Verified literature scope and protocol compatibility}
+The literature review was extended after the original draft. The published IDD-PeD values in Table~\ref{tab:prior} are retained exactly as reported by the benchmark source; they are reference results, not directly matched competitors for the local GP6 split or the later annotation-only official test. Published MTN uses multiple egocentric streams, while BiTraP and SGNet report stochastic or goal-conditioned predictions under their own candidate-selection conventions~\citep{iddped2025,yin2021mtn,yao2021bitrap,wang2022sgnet}. Their split, input, and scoring choices differ from at least one of the experiments reported here.
+
+\begin{table*}[t]
+\centering
+\caption{Protocol-aware positioning of methods added or re-audited in the literature review. A published result is not a matched ranking unless data, inputs, targets, prediction multiplicity, and metric implementation coincide.}
+\label{tab:litcompat}
+\scriptsize\begin{tabular}{p{3.4cm}p{4.0cm}p{4.0cm}p{4.1cm}}
+\toprule
+Method family & Representative references & Typical setting / output & Relation to this study\\
+\midrule
+Egocentric IDD-PeD benchmarks & PIETraj, MTN, BiTraP, SGNet~\citep{iddped2025,rasouli2019pie,yin2021mtn,yao2021bitrap,wang2022sgnet} & Video-derived boxes, ego-motion or optical flow; deterministic or best-of-20 outputs & Published table retained; split, modality, candidate and metric details differ from local GP6 and AO protocols\\
+Image-conditioned pedestrian predictors & PedFormer, dual-task CVAE~\citep{rasouli2022pedformer,sharma2025dual} & Scene imagery, ROI or semantic context; dataset-specific trajectory outputs & Methodological context; not numerically rerun under the frozen annotation-only protocol\\
+Multi-agent / map-based forecasting & Social LSTM, Social GAN, Trajectron++, PECNet, AgentFormer, Y-Net, EigenTrajectory~\citep{alahi2016social,gupta2018socialgan,salzmann2020trajectron,mangalam2020pecnet,yuan2021agentformer,rasouli2020survey} & Fixed-camera or world-coordinate centres, social/map features, often multi-modal ADE/FDE & Task and metric mismatch; no direct rank claim\\
+Adaptive routing and parameter sharing & Dynamic multimodal fusion, sparsely gated experts, Universal Transformer, ALBERT~\citep{xue2022dynmm,shazeer2017moe,dehghani2019universal,lan2020albert} & Conditional routing or cross-layer sharing in other tasks & Establishes that gating/routing/sharing are known mechanisms; PACE-Net is an application/design combination, not a claim to invent those primitives\\
+Explainability and human evaluation & CRAFT; HIVE~\citep{fel2023craft,kim2022hive} & Non-negative activation factorization and human-response evaluation, respectively & Motivates a bounded AO-3 development adaptation and a prospective HIVE-style plan; neither is a validation of PACE-Net semantics or a completed participant study\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The additional review also includes recent egocentric and trajectory-transformer work already discussed in this manuscript~\citep{rasouli2023encore,wu2024msgd,munir2024ptinet,peng2026trajmamba,giuliari2021transformer}. The search was targeted rather than an exhaustive census of all work available in 2026. The novelty audit therefore narrows the claim: the technical contribution is the specified PACE-Net design and its empirical evaluation, while admission gates, dynamic fusion, transformer parameter tying, and activation factorization each have prior methodological antecedents.
