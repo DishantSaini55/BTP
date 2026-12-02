@@ -1,0 +1,8 @@
+{
+  "checkpoint_sha256": "c6a728458a146650ff8d9fd4074f3ead0635e2af95385445ade454ff5ad8a950",
+  "completed_utc": "2026-12-02T08:33:27.084422+00:00",
+  "configuration": "step1_mtn",
+  "seed": 20260931,
+  "validation_history_sha256": "dc0f7b23f2d714ccd8ac0fcad4e1f7a13e5bcb7e1cdfa1922d681d25e8835fe4",
+  "validation_metrics_sha256": "3fc3a3c7ad7e85c12ccdc0bd1b62db279761b8312265a127991fe47cfc321f03"
+}

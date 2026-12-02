@@ -1,0 +1,8 @@
+{
+  "checkpoint_sha256": "627859328e638812fc5dbdba12341728f1a8b38316df808d70ec6c294fa6a189",
+  "completed_utc": "2026-12-02T15:39:27.890002+00:00",
+  "configuration": "step3_mtn_warmclip",
+  "seed": 20260931,
+  "validation_history_sha256": "0246d2c7f2bf4c295a782c60f14ff8605b3efd5099432cd67ee51d328263c0cc",
+  "validation_metrics_sha256": "b996b905a88085ced52ab67488b0eb8bf85f2be9139ada16f19781b05fd1b224"
+}

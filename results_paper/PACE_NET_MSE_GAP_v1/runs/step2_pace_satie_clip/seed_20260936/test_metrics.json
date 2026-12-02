@@ -1,0 +1,18 @@
+{
+  "admission_rate": 1.0,
+  "admitted_windows": 217,
+  "architecture": "PACE-Net (SAGE + MASC + SATIE)",
+  "cfmse": 11206.426482734558,
+  "checkpoint_sha256": "4fc29aff6b1c66ea492d21dc8a0d0ea8204e9eaef42e10aa5f8f4dc608834178",
+  "cmse": 4884.392181783228,
+  "completed_utc": "2026-12-02T19:07:00.259092+00:00",
+  "configuration": "step2_pace_satie_clip",
+  "gate_clip_fraction_of_x_t_coordinates": 0.5967741935483871,
+  "gate_windows": 217,
+  "model_id": "pace_satie",
+  "mse": 5325.858691589075,
+  "seed": 20260936,
+  "stage": 2,
+  "test_inference_passes": 1,
+  "test_windows": 217
+}

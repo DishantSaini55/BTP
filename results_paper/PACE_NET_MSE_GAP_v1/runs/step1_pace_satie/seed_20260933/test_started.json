@@ -1,0 +1,9 @@
+{
+  "checkpoint_sha256": "10fddd4c7a5b5b2b492979941230b20d014ea2317aae9bb2e04ad6ec49233a15",
+  "configuration": "step1_pace_satie",
+  "pass_number": 1,
+  "seed": 20260933,
+  "started_utc": "2026-12-02T19:05:40.095994+00:00",
+  "test_windows": 217,
+  "warning": "Presence of this marker prevents any second inference attempt."
+}

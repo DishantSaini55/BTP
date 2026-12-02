@@ -1,0 +1,18 @@
+{
+  "admission_rate": null,
+  "admitted_windows": null,
+  "architecture": "MTN (baseline)",
+  "cfmse": 8025.98408198906,
+  "checkpoint_sha256": "95c274aa364e3e990ef324f68d338bb5cffb483ef0f61beb0c25431013cd2c79",
+  "cmse": 2946.3823553340226,
+  "completed_utc": "2026-12-02T19:07:06.669303+00:00",
+  "configuration": "step3_mtn_warmclip",
+  "gate_clip_fraction_of_x_t_coordinates": null,
+  "gate_windows": null,
+  "model_id": "mtn",
+  "mse": 3452.4992492253878,
+  "seed": 20260928,
+  "stage": 3,
+  "test_inference_passes": 1,
+  "test_windows": 217
+}

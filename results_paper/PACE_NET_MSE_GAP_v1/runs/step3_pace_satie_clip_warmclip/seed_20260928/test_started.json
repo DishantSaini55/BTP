@@ -1,0 +1,9 @@
+{
+  "checkpoint_sha256": "0207ed6ff88c0c1655f6a82450e0e000913660d2b13f40518091a3e60081e251",
+  "configuration": "step3_pace_satie_clip_warmclip",
+  "pass_number": 1,
+  "seed": 20260928,
+  "started_utc": "2026-12-02T19:08:07.918898+00:00",
+  "test_windows": 217,
+  "warning": "Presence of this marker prevents any second inference attempt."
+}

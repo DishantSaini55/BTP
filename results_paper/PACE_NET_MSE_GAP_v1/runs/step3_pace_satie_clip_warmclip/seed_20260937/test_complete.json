@@ -1,0 +1,9 @@
+{
+  "completed_utc": "2026-12-02T19:08:40.464020+00:00",
+  "configuration": "step3_pace_satie_clip_warmclip",
+  "seed": 20260937,
+  "test_inference_passes": 1,
+  "test_metrics_sha256": "da01cf9f75e278c6a7cbf36dbcc25c5be7d9ccc09bf774d4a7a448f580a83309",
+  "test_per_window_sha256": "cc7dd1ab763159bdf555747b0fba487fa5262bccc0661dda90bf2aba683e7985",
+  "test_predictions_sha256": "e40cac0aa73492f5fdfed64dfc91bdfccc9bcee04c99e4678021b0956637766c"
+}

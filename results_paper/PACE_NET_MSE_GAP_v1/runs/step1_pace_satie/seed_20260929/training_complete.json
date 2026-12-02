@@ -1,0 +1,8 @@
+{
+  "checkpoint_sha256": "975cc5cbd95bf3da12c7831e17aa71f13f4028464fbceb0e9a0f3524c52b6f9a",
+  "completed_utc": "2026-12-02T11:33:14.805514+00:00",
+  "configuration": "step1_pace_satie",
+  "seed": 20260929,
+  "validation_history_sha256": "de957cc3a0d78cbadf3c6411ccaaf89e931e23f84d89fcf7550a809079c23266",
+  "validation_metrics_sha256": "e534e6ff39ad4a4b85ac776ca58397c5ffa861b2d0a8bb65b0e857f3c97d9aee"
+}

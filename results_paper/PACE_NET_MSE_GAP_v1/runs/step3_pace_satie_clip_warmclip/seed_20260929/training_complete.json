@@ -1,0 +1,8 @@
+{
+  "checkpoint_sha256": "37dbdd6e428c56d45b6b2424d9027df8b3737c7e924a95901610028db57d7cda",
+  "completed_utc": "2026-12-02T18:05:45.923507+00:00",
+  "configuration": "step3_pace_satie_clip_warmclip",
+  "seed": 20260929,
+  "validation_history_sha256": "2e9df7f27c72159763ed7effd85180f5205de6178b09de02c4544bf265dd4e00",
+  "validation_metrics_sha256": "87f4330dc165a61bdaeebd5caf1de2473bb475ba1de70bb4f11a771401450be3"
+}

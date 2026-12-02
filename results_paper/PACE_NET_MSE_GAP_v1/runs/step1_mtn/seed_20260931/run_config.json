@@ -1,0 +1,28 @@
+{
+  "architecture": "MTN (baseline)",
+  "base_lr": 0.001,
+  "batch_size": 8,
+  "configuration": "step1_mtn",
+  "configuration_sha256": "cf65afc06af6324953754c529011ed52b5d0b06a68724331e2fae8c730e27497",
+  "gate_clip": false,
+  "gradient_clip_norm": null,
+  "max_epochs": 50,
+  "min_delta": 0.0,
+  "model_id": "mtn",
+  "numpy": "2.5.3",
+  "parameters": 133700,
+  "patience": 10,
+  "prepared_stats_sha256": "4c747fa1c990e4bc88ba0a54587b420198e52d3e615b0f178d84702b2bc00161",
+  "preregistration_sha256": "ac01d0952112c072ce8549d66813f6dbee244550f2096496ed2f4f02619e3369",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "seed": 20260931,
+  "source_code_sha256": "09193d7cebaca50b9243bb7d7a17def48ca96113cbbf779d462c01963c288dc2",
+  "source_dev_manifests_sha256": {
+    "train_manifest": "213dc25214c498b629357c74ab4462571b7bdd3ce4297d9e89740cd0a300ebcd",
+    "validation_manifest": "c15fe2b77612d395b5253646d3ce846a068cda23f422049649789d93bb7ecab6"
+  },
+  "stability_recipe": false,
+  "stage": 1,
+  "torch": "2.14.0+cpu",
+  "warmup_lr": null
+}

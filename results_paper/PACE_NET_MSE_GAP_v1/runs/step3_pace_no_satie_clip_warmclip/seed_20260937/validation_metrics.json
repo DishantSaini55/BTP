@@ -1,0 +1,17 @@
+{
+  "admission_rate": 1.0,
+  "admitted_windows": 41,
+  "best_validation_normalized_mse": 0.051459917934929454,
+  "cfmse": 6704.991218799498,
+  "cmse": 1564.9995981890982,
+  "epochs_completed": 36,
+  "gate_clip_fraction_of_x_t_coordinates": 0.024390243902439025,
+  "gate_windows": 41,
+  "gradient_batches_above_clip_norm": 160,
+  "gradient_clip_batches": 972,
+  "gradient_fraction_clipped": 0.1646090534979424,
+  "mse": 1627.6265453245583,
+  "stopping_reason": "early stopping",
+  "training_seconds": 401.7121285997564,
+  "validation_windows": 41
+}

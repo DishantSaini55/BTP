@@ -1,0 +1,9 @@
+{
+  "checkpoint_sha256": "0a7906a7059f48de7c1680a5538b0ab2b988754b413d7c27e477bcd1a95bfa4a",
+  "configuration": "step3_mtn_warmclip",
+  "pass_number": 1,
+  "seed": 20260933,
+  "started_utc": "2026-12-02T19:07:19.879814+00:00",
+  "test_windows": 217,
+  "warning": "Presence of this marker prevents any second inference attempt."
+}

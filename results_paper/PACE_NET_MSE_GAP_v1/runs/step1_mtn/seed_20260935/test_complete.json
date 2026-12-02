@@ -1,0 +1,9 @@
+{
+  "completed_utc": "2026-12-02T19:04:38.691481+00:00",
+  "configuration": "step1_mtn",
+  "seed": 20260935,
+  "test_inference_passes": 1,
+  "test_metrics_sha256": "86054bd97775cf5bc543e14a2d846b8c8bb5ef0bbba32696603ee44cde797a69",
+  "test_per_window_sha256": "abdc38c3a2532777e3546a0400f21d8f151cd741ee9576fa07b986bcf9261654",
+  "test_predictions_sha256": "af87b036373b81a400b646b442213fa5775747d3d4e6d4bd9237fad860ed5a12"
+}
