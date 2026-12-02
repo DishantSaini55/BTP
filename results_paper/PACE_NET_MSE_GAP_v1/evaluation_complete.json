@@ -1,0 +1,8 @@
+{
+  "completed_utc": "2026-12-02T19:08:40.594367+00:00",
+  "configurations": 8,
+  "evaluation_lock_sha256": "7db074cf3a2341f667e0bc0c6f688ee2c341ad10c3229805881eb4fcb764a69b",
+  "official_test_sets_loaded": false,
+  "seeds_per_configuration": 10,
+  "test_inference_passes": 80
+}

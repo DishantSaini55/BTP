@@ -1,0 +1,17 @@
+{
+  "created_utc": "2026-12-02T07:49:44.999208+00:00",
+  "development_pickle_prefix_sha256": "63e7d398acb97e16b15d61bd74ed1c9c6cc31be2aa1f010f5972bf1871c56e02",
+  "development_roles_deserialized": [
+    "train",
+    "validation"
+  ],
+  "partition_manifest_sha256": "6182ab52973a5ba90e57adb6389cfe4323dc3e9da053c51bd1b5124e2098a21f",
+  "preregistration_sha256": "ac01d0952112c072ce8549d66813f6dbee244550f2096496ed2f4f02619e3369",
+  "runner_sha256": "1fd3e33444dc8e76b9128626b05121c51f19f5cce48d3209bd942990cc763d56",
+  "source_manifest_sha256": {
+    "train_manifest": "213dc25214c498b629357c74ab4462571b7bdd3ce4297d9e89740cd0a300ebcd",
+    "validation_manifest": "c15fe2b77612d395b5253646d3ce846a068cda23f422049649789d93bb7ecab6"
+  },
+  "test_role_deserialized": false,
+  "train_only_stats_sha256": "4c747fa1c990e4bc88ba0a54587b420198e52d3e615b0f178d84702b2bc00161"
+}

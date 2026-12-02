@@ -1,0 +1,37 @@
+{
+  "development_train_windows": 214,
+  "development_validation_windows": 41,
+  "held_out_video_accessed": false,
+  "models": {
+    "mtn": {
+      "shape": [
+        8,
+        45,
+        4
+      ],
+      "finite": true,
+      "parameters": 133700,
+      "admission_rate": null
+    },
+    "pace_no_satie": {
+      "shape": [
+        8,
+        45,
+        4
+      ],
+      "finite": true,
+      "parameters": 139142,
+      "admission_rate": 1.0
+    },
+    "pace_satie": {
+      "shape": [
+        8,
+        45,
+        4
+      ],
+      "finite": true,
+      "parameters": 130694,
+      "admission_rate": 0.0
+    }
+  }
+}

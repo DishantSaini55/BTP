@@ -1,5 +1,43 @@
 # PACE-Net paper work log
 
+## 2026-12-02 — PACE-Net/MTN MSE-gap study preregistration
+
+- Before new training or GP6 test inference, froze the eight-configuration
+  sequential study in `PACE_NET_MSE_GAP_v1/PREREGISTRATION.md`.
+- Read-only inventory found cached full inputs for two development videos:
+  212 windows/43 track groups in GP6 video 2 and 43 windows/30 groups in GP6
+  video 1. GP6 video 3 remains the held-out test video; official test sets are
+  out of scope.
+- Fixed a track-hash validation partition before training: 214 train windows
+  from 62 groups and 41 validation windows from 11 groups, disjoint by
+  `(video, pid)` and with both development videos represented in each role.
+- Fixed the ordered variants, training schedule, train-only gate-input bounds,
+  10 seeds, single-pass test plan, E1 H1/H2 comparisons, and stop conditions.
+  The preregistration SHA-256 is
+  `AC01D0952112C072CE8549D66813F6DBEE244550F2096496ED2F4F02619E3369`.
+- Verified that the development loader can truncate the shared pickle before
+  its top-level test key; it materialized exactly the original 212 train and 43
+  validation records and no test object. No training or new test inference has
+  started.
+- Existing unrelated working-tree deletions under `splits/.../roles_v1/` and
+  the DOCX export remain untouched and will not be included in the study commit.
+
+## 2026-12-02 — PACE-Net/MTN MSE-gap execution startup
+
+- Development split preparation completed with the frozen counts above. The
+  preparation metadata records `test_role_deserialized: false`.
+- Before any training, corrected a runner-resume edge case: a restart after the
+  saved early-stopping epoch now finalizes the validation-selected checkpoint
+  without taking an extra optimizer step. The correction did not change the
+  preregistered design or stopping criteria. Details and source hashes are in
+  `PACE_NET_MSE_GAP_v1/RUNNER_IMPLEMENTATION_NOTE.md`.
+- The development-only forward smoke check passed for MTN, PACE-Net without
+  SATIE, and PACE-Net with SATIE: all outputs were finite with shape
+  `(8, 45, 4)` and parameter counts 133,700, 139,142, and 130,694. Results are
+  in `PACE_NET_MSE_GAP_v1/DEV_FORWARD_SMOKE_RESULTS.json`.
+- Training has not yet begun at this entry. GP6 video 3 and official-test data
+  remain unopened.
+
 ## 2026-11-27 — Phase 6D CRAFT Stage 1 minimal AO-3 pilot
 
 - Captured the genuine AO-3 seed-20260928 final encoder ReLU FFN activations
@@ -320,3 +358,42 @@ Current repository commit observed before this documentation change: `2572a86567
 - Direct pdfLaTeX and BibTeX compilation passed; final logs had no unresolved references/citations or layout overfull warnings. `latexmk` is unavailable because Perl is not installed.
 - Official-test trajectory overlays and blinded AO HIVE stimuli remain blocked because canonical official-test records do not store coordinate predictions. No inference rerun was performed. No participants or responses exist.
 - No training, inference, CRAFT computation, raw-video download, hyperparameter selection, manuscript edit under `paper/`, commit, push, or later research phase.
+
+## 2026-12-02 — PACE-Net/MTN MSE-gap study completion
+
+- Completed all eight preregistered configurations across seeds 20260928–20260937:
+  80 training runs and 80 validation-selected checkpoints. The training-only
+  loop time summed to 38,783.825 seconds. The frozen preregistration hash
+  remained `ac01d0952112c072ce8549d66813f6dbee244550f2096496ed2f4f02619e3369`;
+  checkpoint hashes were locked before the test role was opened.
+- Evaluated each configuration/seed exactly once on the held-out GP6 video
+  `gp_set_0006_vid_0003`: 80/80 started and completed markers, each with 217
+  per-window rows and finite `(217,45,4)` prediction/target arrays. The test
+  role was used only for this locked evaluation. Official test sets GP3/5/8/9
+  were not loaded, and no test outcome changed a model or setting.
+- Saved the finalized summary, all seed-level test and validation metrics,
+  paired contrasts, Step-3 Holm correction, per-window wins, per-video seed
+  metrics, gate diagnostics, and prediction/checkpoint provenance in
+  `PACE_NET_MSE_GAP_v1/`. The reproducible analysis reads only saved metrics and
+  per-window CSVs; it performs no inference or training.
+- Primary Step 3 MSE: MTN `3001.242 ± 738.953`; PACE without SATIE
+  `3168.033 ± 1539.929` (paired difference `+166.791`, 95% CI
+  `[-772.203, 1105.784]`, raw p `0.6972`, Holm p `1.0000`); PACE with SATIE
+  `3108.615 ± 852.116`. The paired SATIE-minus-no-SATIE difference was
+  `-59.418` (95% CI `[-820.855, 702.020]`, raw p `0.8638`, Holm p `1.0000`).
+  Neither primary contrast supports a reliable MSE improvement. At the group
+  mean level, PACE without SATIE was 5.56% above MTN and with SATIE was 3.58%
+  above MTN. All per-seed outcomes, including the high-error seed 20260936,
+  remain reported in the CSVs.
+- Training-data expansion and gate clipping did not remove seed instability.
+  Step-3 gate clipping affected 59.68% of test `x_T` coordinates, while exact
+  gate saturation remained in 6/10 no-SATIE and 7/10 SATIE seeds (combining
+  exactly closed and open rates). The single held-out video and only two
+  development videos limit generalization claims.
+- Hash verification passed for all 908 paths listed in
+  `ANALYSIS_ARTIFACT_HASHES_v2.csv`; all 80 prediction arrays were finite and
+  had the expected shape. One initial analysis assembly stopped at a column
+  name mismatch before writing gate diagnostics; its partial, valid tables
+  were preserved. The corrected finalized outputs use the `_v2` suffix.
+- No `paper/` files or historical experiment directories were changed. The
+  pre-existing unrelated working-tree deletions and DOCX remain unstaged.

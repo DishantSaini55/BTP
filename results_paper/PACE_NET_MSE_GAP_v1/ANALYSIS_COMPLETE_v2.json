@@ -1,0 +1,13 @@
+{
+  "analysis_created": true,
+  "analysis_source": "saved JSON metrics and per-window CSV only; no inference/training/data loading",
+  "evaluation_complete_sha256": "e4b06c9584eee3465226da31cfc6b58871ddecdd9e933e396f7a0bd13cf5754c",
+  "evaluation_lock_sha256": "7db074cf3a2341f667e0bc0c6f688ee2c341ad10c3229805881eb4fcb764a69b",
+  "integrity_manifest_rows_excluding_manifest_and_marker": 908,
+  "preregistration_sha256": "ac01d0952112c072ce8549d66813f6dbee244550f2096496ed2f4f02619e3369",
+  "result_report_sha256": "2a90b291a4b50b47d04e78167d019066affac64dfe9a92dfd18e7ae0a6e7addc",
+  "test_passes_per_run": 1,
+  "test_per_window_artifacts": 80,
+  "test_prediction_artifacts": 80,
+  "test_run_count": 80
+}

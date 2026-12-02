@@ -1,0 +1,7 @@
+contrast,candidate,reference,windows,candidate_wins,ties,candidate_losses,win_pct,tie_pct,loss_pct,tie_tolerance_abs_mse
+Step 1 H1,step1_pace_no_satie,step1_mtn,217,87,0,130,40.09216589861751,0.0,59.90783410138249,1e-12
+Step 1 H2,step1_pace_satie,step1_pace_no_satie,217,126,0,91,58.064516129032256,0.0,41.935483870967744,1e-12
+Step 2 H1 (Step 1 MTN reference),step2_pace_no_satie_clip,step1_mtn,217,117,0,100,53.91705069124424,0.0,46.08294930875576,1e-12
+Step 2 H2,step2_pace_satie_clip,step2_pace_no_satie_clip,217,56,0,161,25.806451612903224,0.0,74.19354838709677,1e-12
+Step 3 H1 (primary),step3_pace_no_satie_clip_warmclip,step3_mtn_warmclip,217,93,0,124,42.857142857142854,0.0,57.142857142857146,1e-12
+Step 3 H2 (primary),step3_pace_satie_clip_warmclip,step3_pace_no_satie_clip_warmclip,217,142,0,75,65.43778801843318,0.0,34.56221198156682,1e-12
