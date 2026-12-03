@@ -397,3 +397,22 @@ Current repository commit observed before this documentation change: `2572a86567
   were preserved. The corrected finalized outputs use the `_v2` suffix.
 - No `paper/` files or historical experiment directories were changed. The
   pre-existing unrelated working-tree deletions and DOCX remain unstaged.
+
+## 2026-12-03 — PACE-Net full-input accuracy study preregistration
+
+- Read-only inspected the full-input E1 model constructors, three-frame
+  constant-velocity residual anchor, fixed GP6 development partition, and
+  cached Farneback feature layout. No model forward, smoke test, training, or
+  test-role deserialization was performed before freezing the plan.
+- Froze A (constant-velocity residual anchor) and C (training-only horizontal
+  reflection plus normalized-coordinate box jitter) for MTN and all four
+  PACE-Net families. The plan defines the reflected ego/pedestrian flow-grid
+  transforms, T-right/T-left categorical swap, deterministic augmentation,
+  validation-only selection across the complete model/seed matrix, and exactly
+  one final GP6 test pass per selected model/seed.
+- Reuses only the track-disjoint 214-window train / 41-window validation
+  partition and training-only statistics from `PACE_NET_MSE_GAP_v1`; GP6 video
+  0003 remains reserved for the locked final evaluation. The frozen file is
+  `results_paper/PACE_NET_ACCURACY_v1/PLAN.md`.
+- This is the preregistration entry. The plan will be committed and pushed
+  before any experiment run begins.
