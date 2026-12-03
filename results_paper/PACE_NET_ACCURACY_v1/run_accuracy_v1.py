@@ -32,6 +32,7 @@ for import_path in (ROOT, ROOT / "MTN"):
         sys.path.insert(0, str(import_path))
 PLAN = STUDY / "PLAN.md"
 SOURCE = SPLIT / "flow_splits.pkl"
+EVALUATION_LOCK_PATH = STUDY / "EVALUATION_LOCK_v2.json"
 SEEDS = tuple(range(20260928, 20260938))
 RECIPES = ("A", "A+C")
 MODEL_IDS = ("mtn", "pace_no_satie", "pace_satie", "pace_route", "pace_route_satie")
@@ -693,7 +694,7 @@ def run_training(recipe: str, model_id: str, seed: int,
 def train_all() -> None:
     if not (STUDY / "PREFLIGHT.json").is_file():
         raise FileNotFoundError("Run the development-only preflight before training.")
-    if (STUDY / "EVALUATION_LOCK.json").exists():
+    if (STUDY / "EVALUATION_LOCK.json").exists() or EVALUATION_LOCK_PATH.exists():
         raise RuntimeError("Training is locked after final-test evaluation is frozen.")
     train, validation, stats, prep = prepare_development()
     for recipe in RECIPES:
@@ -809,6 +810,15 @@ def create_evaluation_lock() -> dict:
             records.append({"recipe": selected_recipe, "model_id": model_id, "seed": seed,
                             "checkpoint_sha256": checkpoint_hash})
     split_metadata = json.loads((SPLIT / "split_metadata.json").read_text(encoding="utf-8"))
+    test_manifest = json.loads((SPLIT / "test_manifest.json").read_text(encoding="utf-8"))
+    test_ids = [row["id"] for row in test_manifest]
+    if len(test_ids) != split_metadata["counts"]["test"] or len(set(test_ids)) != len(test_ids):
+        raise ValueError("Frozen test manifest is incomplete or contains duplicate IDs.")
+    # Match load_locked_test exactly. The split metadata uses sha256_lines(),
+    # which appends a final newline; the loader hashes the newline-joined IDs
+    # without one. Reusing the metadata hash caused the first lock to fail its
+    # ID-integrity guard before any model inference.
+    test_id_hash = sha256_bytes("\n".join(test_ids).encode("utf-8"))
     lock = {
         "locked_utc": utc_now(),
         "plan_sha256": plan_sha256(),
@@ -817,12 +827,13 @@ def create_evaluation_lock() -> dict:
         "selected_recipe": selected_recipe,
         "test_video": HELD_OUT_VIDEO,
         "test_windows": split_metadata["counts"]["test"],
-        "test_sample_id_sha256": split_metadata["test_sample_id_sha256"],
+        "test_sample_id_sha256": test_id_hash,
+        "split_metadata_test_sample_id_sha256": split_metadata["test_sample_id_sha256"],
         "test_passes_per_model_seed": 1,
         "official_test_sets_loaded": False,
         "selected_checkpoints": records,
     }
-    path = STUDY / "EVALUATION_LOCK.json"
+    path = EVALUATION_LOCK_PATH
     if path.exists():
         old = json.loads(path.read_text(encoding="utf-8"))
         comparable_old = {key: value for key, value in old.items() if key != "locked_utc"}
@@ -835,8 +846,8 @@ def create_evaluation_lock() -> dict:
 
 
 def load_locked_test() -> tuple[FullInputDataset, dict[str, np.ndarray]]:
-    # Must only be called after EVALUATION_LOCK.json exists.
-    if not (STUDY / "EVALUATION_LOCK.json").is_file():
+    # Must only be called after the corrected v2 lock exists.
+    if not EVALUATION_LOCK_PATH.is_file():
         raise RuntimeError("Test loader called before the evaluation lock.")
     split = read_all_roles_for_final_test()
     manifest = json.loads((SPLIT / "test_manifest.json").read_text(encoding="utf-8"))
@@ -845,7 +856,7 @@ def load_locked_test() -> tuple[FullInputDataset, dict[str, np.ndarray]]:
     if actual_ids != manifest_ids or len(actual_ids) != 217:
         raise ValueError("Test sample IDs do not match the frozen 217-window manifest.")
     id_hash = sha256_bytes("\n".join(actual_ids).encode("utf-8"))
-    lock = json.loads((STUDY / "EVALUATION_LOCK.json").read_text(encoding="utf-8"))
+    lock = json.loads(EVALUATION_LOCK_PATH.read_text(encoding="utf-8"))
     if id_hash != lock["test_sample_id_sha256"]:
         raise ValueError("Test ID hash differs from the pre-test evaluation lock.")
     _, _, stats, _ = prepare_development()
@@ -928,7 +939,7 @@ def evaluate_test() -> None:
         "model_families": list(MODEL_IDS), "seeds_per_model": len(SEEDS),
         "test_inference_passes": complete, "test_role_loaded_after_lock": True,
         "external_official_test_sets_loaded": False,
-        "evaluation_lock_sha256": sha256_file(STUDY / "EVALUATION_LOCK.json"),
+        "evaluation_lock_sha256": sha256_file(EVALUATION_LOCK_PATH),
     })
 
 
