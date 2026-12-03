@@ -425,3 +425,10 @@ Current repository commit observed before this documentation change: `2572a86567
 - Development-only preflight passed: 214 training windows / 62 tracks and 41 validation windows / 11 tracks; both development videos are present in each role; the test role was not deserialized. Box, flow-grid, flow-sign and scene-label reflection checks passed, and the augmented input shapes match the frozen full-input interface.
 - At this checkpoint, no training, model forward, test-role load, or test inference has occurred. See `RUNNER_IMPLEMENTATION_NOTE.md` and `PREFLIGHT.json`.
 - After implementation was committed, a development-only forward smoke passed for both ordinary and augmented batches in all five model families (finite `(2,45,4)` outputs); the test role remained undeserialized. No hyperparameter selection or training has started yet.
+
+## 2026-12-04 — PACE-Net accuracy study development selection
+
+- Completed the frozen 100-run development matrix: both recipes (A and A+C), all five model families, and seeds 20260928–20260937. All 100 runs have completed markers; the training completion record confirms `test_data_loaded: false`.
+- The validation-only selector chose **A** (constant-velocity residual anchor without augmentation). Equal-weighted across 50 model-seed runs, validation mean pixel MSE was 1666.655762 for A and 1774.024680 for A+C (A+C was 6.0523% higher than A). Selection used each run's checkpoint selected by normalized validation MSE, then the resulting validation pixel MSE; no test metrics were used.
+- `CONFIGURATION_SELECTION.json` and `validation_selection_all_runs.csv` contain the exact selection inputs, all 100 validation outcomes, selected recipe, plan and runner hashes, and confirm that the test role was not loaded. The pre-test evaluation lock and its selected-checkpoint hashes will be created and committed before the single held-out evaluation.
+- No test inference has started. E1, `PACE_NET_MSE_GAP_v1`, and `paper/` remain unchanged.
