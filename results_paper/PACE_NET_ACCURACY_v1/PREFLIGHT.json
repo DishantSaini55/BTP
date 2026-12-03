@@ -1,0 +1,55 @@
+{
+  "augmentation_probe_shapes": {
+    "boxes": [
+      15,
+      4
+    ],
+    "ego_flow": [
+      60,
+      64,
+      2
+    ],
+    "observed_occlusion": [
+      15
+    ],
+    "ped_flow": [
+      60,
+      9,
+      2
+    ],
+    "pred_target": [
+      45,
+      4
+    ],
+    "scene_context": [
+      5
+    ],
+    "speed": [
+      60,
+      1
+    ]
+  },
+  "box_mean_sha256": "bf4954824e88ba39a05d90e370271b1bdd252e455d92ade844a12e49bca86a26",
+  "box_std_sha256": "e70a6a6887ce5f6ae480a44904916faeaaed911f0e30742e7e2fd81d776bda07",
+  "completed_utc": "2026-12-03T05:58:07.411812+00:00",
+  "development_videos": [
+    "gp_set_0006_vid_0001",
+    "gp_set_0006_vid_0002"
+  ],
+  "model_forward_performed": false,
+  "plan_sha256": "3a96ad7b1e72171a69f389bc7043c1cb5baf0090e6e982a6a1e0d92749efaae8",
+  "test_role_deserialized": false,
+  "train_tracks": 62,
+  "train_windows": 214,
+  "transform_math": {
+    "box_reflection_involution": true,
+    "dataset_accessed": false,
+    "ego_flow_reflection_involution": true,
+    "intersection_mirror_mapping_involution": true,
+    "model_forward_performed": false,
+    "ped_flow_reflection_involution": true,
+    "u_sign_reversed_v_preserved": true
+  },
+  "validation_tracks": 11,
+  "validation_windows": 41
+}

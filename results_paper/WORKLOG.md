@@ -416,3 +416,11 @@ Current repository commit observed before this documentation change: `2572a86567
   `results_paper/PACE_NET_ACCURACY_v1/PLAN.md`.
 - This is the preregistration entry. The plan will be committed and pushed
   before any experiment run begins.
+
+## 2026-12-03 — PACE-Net accuracy study implementation and preflight
+
+- The preregistered `PLAN.md` was committed and pushed before this runner or any model forward was used (plan commit `a797f88eb3c0010c96f21825a1bbe6495d2459b8`). Its SHA-256 is recorded in `PREFLIGHT.json`.
+- Implemented the fixed A / A+C development matrix, constant-velocity residual wrapper, deterministic window augmentation, resumable checkpoints, validation-only recipe choice, pre-test checkpoint lock, and one-pass test guards under `PACE_NET_ACCURACY_v1/`.
+- Corrected the runner's import path and sample-ID provenance handling, plus timestamp-insensitive validation of an existing evaluation lock. These corrections were made before training or any model forward.
+- Development-only preflight passed: 214 training windows / 62 tracks and 41 validation windows / 11 tracks; both development videos are present in each role; the test role was not deserialized. Box, flow-grid, flow-sign and scene-label reflection checks passed, and the augmented input shapes match the frozen full-input interface.
+- At this checkpoint, no training, model forward, test-role load, or test inference has occurred. See `RUNNER_IMPLEMENTATION_NOTE.md` and `PREFLIGHT.json`.
