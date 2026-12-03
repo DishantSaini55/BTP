@@ -432,3 +432,9 @@ Current repository commit observed before this documentation change: `2572a86567
 - The validation-only selector chose **A** (constant-velocity residual anchor without augmentation). Equal-weighted across 50 model-seed runs, validation mean pixel MSE was 1666.655762 for A and 1774.024680 for A+C (A+C was 6.0523% higher than A). Selection used each run's checkpoint selected by normalized validation MSE, then the resulting validation pixel MSE; no test metrics were used.
 - `CONFIGURATION_SELECTION.json` and `validation_selection_all_runs.csv` contain the exact selection inputs, all 100 validation outcomes, selected recipe, plan and runner hashes, and confirm that the test role was not loaded. The pre-test evaluation lock and its selected-checkpoint hashes will be created and committed before the single held-out evaluation.
 - No test inference has started. E1, `PACE_NET_MSE_GAP_v1`, and `paper/` remain unchanged.
+
+## 2026-12-04 — PACE-Net accuracy study pre-test lock
+
+- Created `EVALUATION_LOCK.json` after the validation selection commit/push and before test-role deserialization. It freezes recipe A, the 217-window `gp_set_0006_vid_0003` manifest, one pass per model-seed, and all 50 selected checkpoint hashes.
+- Verified all 50 unique model/seed entries against their on-disk checkpoint SHA-256 values; the configuration-selection hash and frozen test-manifest hash also match. Evaluation-lock SHA-256: `fa0579107d39a4a1677cff9efa36e981a3a7ad1bbf2413d7e76bce298a9b37cf`.
+- No test pass has started and no test sample has been deserialized. The lock is being committed and pushed before the one permitted final evaluation.

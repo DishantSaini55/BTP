@@ -1,0 +1,314 @@
+{
+  "locked_utc": "2026-12-03T19:55:53.220691+00:00",
+  "official_test_sets_loaded": false,
+  "plan_sha256": "3a96ad7b1e72171a69f389bc7043c1cb5baf0090e6e982a6a1e0d92749efaae8",
+  "runner_sha256": "e1ce9a3fedde3679dac0aeec179b17490225a66e3bb9984bd3137d363c3402cc",
+  "selected_checkpoints": [
+    {
+      "checkpoint_sha256": "60971ba5242df429fec1efc5567df24c71cf222b1e7dd65d84308d30629afe83",
+      "model_id": "mtn",
+      "recipe": "A",
+      "seed": 20260928
+    },
+    {
+      "checkpoint_sha256": "92049720c9f964eca5c63eacf63d1bc1da7f7bc3ceefd7e821e52e2e8f7e7c26",
+      "model_id": "mtn",
+      "recipe": "A",
+      "seed": 20260929
+    },
+    {
+      "checkpoint_sha256": "d1e826a4d4662a05130323f6163e0cb4fddfe8357a11b3c27548c28cdfde9458",
+      "model_id": "mtn",
+      "recipe": "A",
+      "seed": 20260930
+    },
+    {
+      "checkpoint_sha256": "178c7770caff9e0884588abd2a092bd9e66a8ed119dbf24fccd25f23113c527d",
+      "model_id": "mtn",
+      "recipe": "A",
+      "seed": 20260931
+    },
+    {
+      "checkpoint_sha256": "20508029b9dc7ceedca308dca5ca53a7248c9b8a92251856a07ea9ba1894f965",
+      "model_id": "mtn",
+      "recipe": "A",
+      "seed": 20260932
+    },
+    {
+      "checkpoint_sha256": "e45832cbd9bfca1f3adc6d09644c324937a3348c8868a57dff8f4c8a3c833398",
+      "model_id": "mtn",
+      "recipe": "A",
+      "seed": 20260933
+    },
+    {
+      "checkpoint_sha256": "1de6bd02d863a8c8b0cca26bf81325c09f817b84c1178a082ab68682760e2c8d",
+      "model_id": "mtn",
+      "recipe": "A",
+      "seed": 20260934
+    },
+    {
+      "checkpoint_sha256": "a38545b272962c02e01c581e83362cc56fb932faf4ab0d524720f3c536de6701",
+      "model_id": "mtn",
+      "recipe": "A",
+      "seed": 20260935
+    },
+    {
+      "checkpoint_sha256": "fea3f37bca9a49687bb10c896dd8a431a401e588256723e88e8c11809da1744c",
+      "model_id": "mtn",
+      "recipe": "A",
+      "seed": 20260936
+    },
+    {
+      "checkpoint_sha256": "afb02e36daed88db4b7c8582f068366b32ecaa5e220466984017706100774b44",
+      "model_id": "mtn",
+      "recipe": "A",
+      "seed": 20260937
+    },
+    {
+      "checkpoint_sha256": "1250a83923216f0e31b1de51e6ffe0bef98439bf9a75cb891cc8c49821b490c7",
+      "model_id": "pace_no_satie",
+      "recipe": "A",
+      "seed": 20260928
+    },
+    {
+      "checkpoint_sha256": "fafcc03f8078c948d2540dea60da3f197749185da7ac2c95cdf0011abd31fb61",
+      "model_id": "pace_no_satie",
+      "recipe": "A",
+      "seed": 20260929
+    },
+    {
+      "checkpoint_sha256": "879072baebaf0ad8fb9228cf1b2f7b8d348d27bf2594fa172e471ae8b2746cf6",
+      "model_id": "pace_no_satie",
+      "recipe": "A",
+      "seed": 20260930
+    },
+    {
+      "checkpoint_sha256": "de582d99779999dff262aa2e6cbb3d8548eb99efb6071ce612d68be75ac720fd",
+      "model_id": "pace_no_satie",
+      "recipe": "A",
+      "seed": 20260931
+    },
+    {
+      "checkpoint_sha256": "187a28947e406d0fe3cbfb7515d3d497634c56f570f3f6209b31baf673cf4f64",
+      "model_id": "pace_no_satie",
+      "recipe": "A",
+      "seed": 20260932
+    },
+    {
+      "checkpoint_sha256": "aba95b4f3d90c93dc475841d0e153ce7afbf63bbbf79b87af5cd32517c143cc9",
+      "model_id": "pace_no_satie",
+      "recipe": "A",
+      "seed": 20260933
+    },
+    {
+      "checkpoint_sha256": "96c37027451c6e2123fc2892ce64b7fac10a2c1c966d5c48b72524f6cd71abe1",
+      "model_id": "pace_no_satie",
+      "recipe": "A",
+      "seed": 20260934
+    },
+    {
+      "checkpoint_sha256": "eee345b356015cee13fcb5687ba4fe8e80e878eb37077655c61d19873ff42533",
+      "model_id": "pace_no_satie",
+      "recipe": "A",
+      "seed": 20260935
+    },
+    {
+      "checkpoint_sha256": "a433a87a551034fca1609c41b5a6e5e2b314e2d0276824e05c8ba69981bed6eb",
+      "model_id": "pace_no_satie",
+      "recipe": "A",
+      "seed": 20260936
+    },
+    {
+      "checkpoint_sha256": "f3f09c72cce88d02fcef9a089abc9275fe9b736f693044a1e2c8f3834893426b",
+      "model_id": "pace_no_satie",
+      "recipe": "A",
+      "seed": 20260937
+    },
+    {
+      "checkpoint_sha256": "f8c15aa17845a1df6b97e8a7763ad143a23bed6ac4471c4a001dae9093324b94",
+      "model_id": "pace_satie",
+      "recipe": "A",
+      "seed": 20260928
+    },
+    {
+      "checkpoint_sha256": "0faddc6070dde223cb50d32c06b490af3a322a61825c69cc8690b25399823e84",
+      "model_id": "pace_satie",
+      "recipe": "A",
+      "seed": 20260929
+    },
+    {
+      "checkpoint_sha256": "32aee0ed929c8985efc832053e4c8e657c499d2675c91733d047e26539e180db",
+      "model_id": "pace_satie",
+      "recipe": "A",
+      "seed": 20260930
+    },
+    {
+      "checkpoint_sha256": "9f73de98e130d77216ead7d143f33e3bcb25659a2e343bb6d4129f371e5d55ac",
+      "model_id": "pace_satie",
+      "recipe": "A",
+      "seed": 20260931
+    },
+    {
+      "checkpoint_sha256": "f71f90bdeb406ba043287f390ec465ae581fe3dc890b53a4af152258382e9872",
+      "model_id": "pace_satie",
+      "recipe": "A",
+      "seed": 20260932
+    },
+    {
+      "checkpoint_sha256": "3696a4da355d7c70ccc24724d5065785d1c5fdde36929df271a72a3adacf67c4",
+      "model_id": "pace_satie",
+      "recipe": "A",
+      "seed": 20260933
+    },
+    {
+      "checkpoint_sha256": "0dacc5a92ecdf946c380fdb5045697ae6e759b79c5d77164d7f64f44e0719e64",
+      "model_id": "pace_satie",
+      "recipe": "A",
+      "seed": 20260934
+    },
+    {
+      "checkpoint_sha256": "71148be760cbd2e2529772d7cad1dea22fe74c0e55df0590117857b10af6a28b",
+      "model_id": "pace_satie",
+      "recipe": "A",
+      "seed": 20260935
+    },
+    {
+      "checkpoint_sha256": "e8e9a6ad07ffd7199aaad12f713003620750d868414d3541c0f734eb636055fa",
+      "model_id": "pace_satie",
+      "recipe": "A",
+      "seed": 20260936
+    },
+    {
+      "checkpoint_sha256": "617c5c768e6d1f4831685020c882f411b7047c627610460ea3b9ebf660fd8082",
+      "model_id": "pace_satie",
+      "recipe": "A",
+      "seed": 20260937
+    },
+    {
+      "checkpoint_sha256": "9b9b38687957dbd20f9009d3b25f9c43a3e57915b3542e40e816fbe9dd514999",
+      "model_id": "pace_route",
+      "recipe": "A",
+      "seed": 20260928
+    },
+    {
+      "checkpoint_sha256": "d20064344665617b4d189872034dc1805d750274061f505dd95f0ec55fa22fe4",
+      "model_id": "pace_route",
+      "recipe": "A",
+      "seed": 20260929
+    },
+    {
+      "checkpoint_sha256": "7143fb307c0fbbaafe0b7688d0bed09b13c0ed8d194c6bfd7b658ef5a707228d",
+      "model_id": "pace_route",
+      "recipe": "A",
+      "seed": 20260930
+    },
+    {
+      "checkpoint_sha256": "9364355fd76812533d6e49377ddaf08038cdc85a7288eb31d0d4b28e801d1524",
+      "model_id": "pace_route",
+      "recipe": "A",
+      "seed": 20260931
+    },
+    {
+      "checkpoint_sha256": "64eac437036b37f01831f3b6c226384fba06bfffb7c9367d2adc8c8b193ff041",
+      "model_id": "pace_route",
+      "recipe": "A",
+      "seed": 20260932
+    },
+    {
+      "checkpoint_sha256": "061d3df6572aa7cd2d0671500c36c4cb2cc3360ac5a24e90cec20e31156ad2e3",
+      "model_id": "pace_route",
+      "recipe": "A",
+      "seed": 20260933
+    },
+    {
+      "checkpoint_sha256": "0201ebf5e008c496307dff87761f1b59692da75816bbcb041c27660734fc05cd",
+      "model_id": "pace_route",
+      "recipe": "A",
+      "seed": 20260934
+    },
+    {
+      "checkpoint_sha256": "30f8a8679261f0b8c35f63e8f0acda0873f3a96f4c1148d28dd23ddefddb5d3b",
+      "model_id": "pace_route",
+      "recipe": "A",
+      "seed": 20260935
+    },
+    {
+      "checkpoint_sha256": "8376493e81486348e383f67e6ba8f7a0569a7fa0fb8cb5b5e4ba01dc3dd3a546",
+      "model_id": "pace_route",
+      "recipe": "A",
+      "seed": 20260936
+    },
+    {
+      "checkpoint_sha256": "588f1b93edf355b57c23a3db7c58093ee6fff2bc90513583cf26ecd5d6d04873",
+      "model_id": "pace_route",
+      "recipe": "A",
+      "seed": 20260937
+    },
+    {
+      "checkpoint_sha256": "bd386fc339675e8754cba06e82a60aa412251342d4d35027c7b41df07a72dbc6",
+      "model_id": "pace_route_satie",
+      "recipe": "A",
+      "seed": 20260928
+    },
+    {
+      "checkpoint_sha256": "3703ed860ef05392f5fd97c5c4bdb473e188572cc6411f1d724734acc639c06c",
+      "model_id": "pace_route_satie",
+      "recipe": "A",
+      "seed": 20260929
+    },
+    {
+      "checkpoint_sha256": "16cd7b0a4324a3ce7d1a3f8fa8f1e77ba6ced2a561554029e920c9828695127a",
+      "model_id": "pace_route_satie",
+      "recipe": "A",
+      "seed": 20260930
+    },
+    {
+      "checkpoint_sha256": "c56176b129df627d88b6252cb76e7597e3ecf2c47c321182d56b7394c76bbea9",
+      "model_id": "pace_route_satie",
+      "recipe": "A",
+      "seed": 20260931
+    },
+    {
+      "checkpoint_sha256": "03f9870530cd912c65b35638ba4dfbe3704a59fffac3c436a0393e7f4b440e1a",
+      "model_id": "pace_route_satie",
+      "recipe": "A",
+      "seed": 20260932
+    },
+    {
+      "checkpoint_sha256": "83b7882b1b120af68a5968f81a2c2996ebce090eee0877ede2b6fea22093c5b0",
+      "model_id": "pace_route_satie",
+      "recipe": "A",
+      "seed": 20260933
+    },
+    {
+      "checkpoint_sha256": "ff1ce240834719d5633a913fff0f5cf721b162d8a8f63e384eb758999c10af30",
+      "model_id": "pace_route_satie",
+      "recipe": "A",
+      "seed": 20260934
+    },
+    {
+      "checkpoint_sha256": "a1fa1c2cfe5e671f7c2940d2f9b83303b96232774bc4c692031fb560acdc6db7",
+      "model_id": "pace_route_satie",
+      "recipe": "A",
+      "seed": 20260935
+    },
+    {
+      "checkpoint_sha256": "29626decc89388d8d2280a66d4020869469afa32976b8fdd322fa7782fdbf670",
+      "model_id": "pace_route_satie",
+      "recipe": "A",
+      "seed": 20260936
+    },
+    {
+      "checkpoint_sha256": "da2bb693d5dac638ae6893138ffd671a539652a4c9df153d9d9e1cbbe4ef801e",
+      "model_id": "pace_route_satie",
+      "recipe": "A",
+      "seed": 20260937
+    }
+  ],
+  "selected_recipe": "A",
+  "selection_sha256": "6749d2ff7a2ffb9d7a80bb70c31a5b9f4bd405b43c23980db15790116fa20465",
+  "test_passes_per_model_seed": 1,
+  "test_sample_id_sha256": "6e19d53af0552d271ec1ec7dfd63c0a9aaa803d52250b018fdcbdbf655a71dbe",
+  "test_video": "gp_set_0006_vid_0003",
+  "test_windows": 217
+}
