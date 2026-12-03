@@ -24,8 +24,11 @@ test-role load only after the lock and does not retry a pass with an existing
 The initial direct-script import check failed before data loading because Python
 did not include the repository root on `sys.path`. The runner now adds the
 repository root and `MTN/` explicitly. Syntax compilation and the corrected
-development-only preflight passed. No training, model forward, test-role load,
-or test inference has occurred at this implementation checkpoint.
+development-only preflight passed. A development-only forward smoke then
+checked both unaugmented and augmented batches for all five model families;
+each returned finite `(2,45,4)` predictions, and the loader confirmed that the
+test role remained undeserialized. No training or test inference has occurred
+at this implementation checkpoint.
 
 The finalizer reads only saved validation/test metrics, predictions, and
 per-window CSVs. It performs no inference and creates the seed summaries,
