@@ -146,7 +146,7 @@ def metrics_for_prediction(prediction: np.ndarray, target: np.ndarray) -> dict[s
 def finalize() -> None:
     if not (OUT / "evaluation_complete.json").is_file():
         raise RuntimeError("The frozen one-pass test evaluation is not complete.")
-    lock = json.loads((OUT / "EVALUATION_LOCK.json").read_text(encoding="utf-8"))
+    lock = json.loads(study.EVALUATION_LOCK_PATH.read_text(encoding="utf-8"))
     if lock.get("test_passes_per_model_seed") != 1 or len(lock.get("selected_checkpoints", [])) != 50:
         raise ValueError("Evaluation lock does not describe the frozen 50-pass matrix.")
     loaded, metadata, sample_ids = load_single_passes(lock)
@@ -317,6 +317,12 @@ def finalize() -> None:
         f"Selected recipe: **{metadata['recipe']}**, chosen by the predeclared development validation rule.",
         f"Held-out evaluation: **{study.HELD_OUT_VIDEO}**, 217 windows, one video; one pass for each of five families × ten seeds.",
         f"Evaluation completed: {result['completed_utc']}",
+        "Integrity note: an earlier test-role load stopped at the sample-ID hash guard before any model inference. The mismatch was caused by a trailing-newline difference in ID hashing; the original lock and failure record are preserved, and this report uses `EVALUATION_LOCK_v2.json`. That failed attempt produced no predictions or test metrics.",
+        "",
+        "## Validation-only recipe choice",
+        "",
+        "The selected recipe is A: constant-velocity residual output anchor without augmentation. Equal-weighted across the 50 model-seed runs per recipe, validation mean pixel MSE was 1666.656 for A and 1774.025 for A+C; A was 6.05% lower relative to A+C. The augmentation recipe was therefore not evaluated on test.",
+        "All five final model families used the same CV residual anchor. Because the locked test matrix has no matched no-anchor condition, it does not isolate the anchor's causal contribution.",
         "",
         "## Model-family test metrics",
         "",

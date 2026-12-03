@@ -1,0 +1,6 @@
+row_type,recipe,model_id,model_label,seed_count,mse,cmse,cfmse,seed_sd,predictions_sha256
+10_seed_prediction_ensemble_not_single_model_comparable,A,mtn,MTN (baseline),10,1690.212646484375,810.7898559570312,2096.610107421875,NA,d74acd6dbad8632467c9651a1e72604653fc10ce3e22c99312578e4d473156bc
+10_seed_prediction_ensemble_not_single_model_comparable,A,pace_no_satie,PACE-Net without SATIE (SAGE + MASC),10,1692.6571044921875,824.8364868164062,2050.734375,NA,379ef4275236fe71c8d016b1bb8e053926107a22740eb919da257a0dd5433d68
+10_seed_prediction_ensemble_not_single_model_comparable,A,pace_satie,PACE-Net (SAGE + MASC + SATIE),10,1679.3541259765625,800.2926025390625,2090.99560546875,NA,1df37c74079af7c2541b24c5204458aa39e8376dd05170cca4dc59c67d897f0c
+10_seed_prediction_ensemble_not_single_model_comparable,A,pace_route,PACE-Net with ROUTE,10,1772.5970458984375,908.8097534179688,2065.5732421875,NA,2f6dd267fd2de99511f76c7ad0195bf9152d6769fb52bb2322641540aa023e8f
+10_seed_prediction_ensemble_not_single_model_comparable,A,pace_route_satie,PACE-Net with ROUTE and SATIE,10,1739.0230712890625,880.3465576171875,2028.8375244140625,NA,0f47f53c8dc2f3b01c20399b129b919470323193201a0791366d0c3cdaccc4cb

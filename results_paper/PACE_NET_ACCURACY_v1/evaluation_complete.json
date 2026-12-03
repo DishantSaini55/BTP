@@ -1,0 +1,16 @@
+{
+  "completed_utc": "2026-12-03T20:07:27.717522+00:00",
+  "evaluation_lock_sha256": "604aa29ea2ac3f2c970154a776d8b9f34afdb50b6ab19597be76c1a5ace1ef00",
+  "external_official_test_sets_loaded": false,
+  "model_families": [
+    "mtn",
+    "pace_no_satie",
+    "pace_satie",
+    "pace_route",
+    "pace_route_satie"
+  ],
+  "seeds_per_model": 10,
+  "selected_recipe": "A",
+  "test_inference_passes": 50,
+  "test_role_loaded_after_lock": true
+}
