@@ -463,3 +463,10 @@ Current repository commit observed before this documentation change: `2572a86567
 - Frozen plan SHA-256: `33d7c5740d596a319e8963e7ccf6778c934691cc3b1ca12e019ccdea8b42fc09`. This plan and log entry are committed before any new implementation test, validation scoring, training, or test-role load.
 - The existing 214-window/62-track training and 41-window/11-track validation partition is reused. The test video was already exposed in `PACE_NET_ACCURACY_v1`; the new protocol prohibits test-driven choices and explicitly limits claims to a repeated evaluation on that video.
 - Before any run, clarified Stage B compatibility: mutually exclusive candidates (losses, optimizer/LR, schedule, dropout) share factor groups, and top-two/top-three combinations use distinct groups only. Revised final plan SHA-256: `c8388a19f581e31524f28b8859f353b3765f6d317615f256f11a7aefd92e72db`.
+
+## 2026-12-04 - PACE-Net training-tweaks v1 implementation
+
+- Implemented the versioned runner in `PACE_NET_TRAINING_TWEAKS_v1/run_training_tweaks_v1.py` for grouped-fold screening, separate gate diagnostics, validation-only Stage B ranking, final ten-seed development training, a pre-test checkpoint lock, one-pass evaluation, and artifact-only reporting.
+- Corrected the differentiability path for the preregistered gate admission-rate diagnostic: preserve attached logits for its auxiliary loss while retaining detached public gate diagnostics. Gate-standardization values are now stored in a separate training-context artifact and do not mutate the hashed run config. Every fold uses the same screening-seed batch-order seed.
+- The runner uses fold-fit-only normalization, marks each training/evaluation start before execution, refuses to retry started incomplete jobs, and writes outputs exclusively. Stage B shares a recipe across the H2 pair.
+- No development model forward, validation scoring, training, or test-role load has occurred in this implementation step. The preregistered plan is already committed and pushed; implementation will be committed before the development preflight.
