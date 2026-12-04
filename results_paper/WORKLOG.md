@@ -1,5 +1,56 @@
 # PACE-Net paper work log
 
+## 2026-12-04 -- GP9 video-0001 qualitative overlays (pre-inference rule)
+
+- Scope is `gp_set_0009_vid_0001` only. `gp_set_0009_vid_0002` is excluded
+  because the sample archive contains neither its pedestrian XML nor vehicle
+  OBD XML; this exclusion will also be recorded in the figure provenance CSV.
+- Before inference or inspecting model errors, fixed the figure selection:
+  rank video-0001 pedestrian tracks by descending count of valid annotated
+  frames (numeric CVAT track ID ascending for ties); select the first five
+  tracks with at least one eligible window, skipping tracks without one.
+  For each selected track, use its first eligible window under the official
+  box-only rule: 60 consecutive valid annotated frames, split into 15 observed
+  and 45 future frames, with eligible starts at stride 30 within each
+  contiguous valid segment. Selection uses annotations only and no model
+  predictions or errors.
+- The annotation-only audit found 163 eligible windows across 17 tracks.
+  The five selected tracks, in fixed rank order, are CVAT IDs 1 (590 valid
+  frames; 18 windows), 4 (485; 15), 8 (422; 13), 7 (415; 12), and 0 (407; 12).
+  Together they contain 70 eligible windows; exactly the first window from
+  each track is used in the figure (five figure windows).
+- Inference is limited to seed 20260928 frozen AO-2 (Transformer-CV), AO-3
+  (Transformer-CV+SATIE), deterministic CV, and frozen Ridge-CV. The planned
+  input/normalization and Ridge feature construction follow the official-test
+  evaluator; GP9 is not used for training, validation, normalization fitting,
+  or model/window selection.
+- Caption will state that the examples are from one official test video,
+  selected by this fixed rule, and illustrative rather than representative.
+
+## 2026-12-04 -- GP9 video-0001 overlay execution
+
+- Confirmed the selected-window input path matches the official-test box-only
+  evaluator: 60 consecutive valid annotation frames at stride 30, absolute
+  pixel `xyxy` boxes, train-only normalization, and only the first 15 observed
+  boxes supplied to each transformer. The normalization arrays matched both
+  frozen checkpoints. Ridge-CV used the frozen alpha-100 coefficients and the
+  official evaluator's normalized relative-box plus final-observation feature
+  construction.
+- Ran inference only on the five fixed windows, on CPU with one thread, using
+  frozen AO-2/Transformer-CV and AO-3/Transformer-CV+SATIE seed 20260928, plus
+  deterministic CV and Ridge-CV. No training, tuning, or GP9-based model or
+  window selection was performed.
+- Produced five panels from video 0001. Video 0002 remains excluded because
+  its pedestrian and vehicle annotations are absent from the sample archive;
+  the exclusion is explicitly recorded in `OFFICIAL_OVERLAYS_v1/provenance.csv`.
+- Export validation confirmed five native 1920x1080 frame images embedded in
+  both PDF and SVG, vector drawing elements in the PDF, and a 7200x6300 PNG at
+  600 DPI. The figure caption says the examples come from one test video, use
+  the fixed rule above, and are illustrative rather than representative.
+- Outputs: `OFFICIAL_OVERLAYS_v1/GP9_vid_0001_box_only_overlays_seed_20260928.pdf`,
+  `.svg`, `GP9_vid_0001_box_only_overlays_seed_20260928_600dpi.png`,
+  `window_manifest.csv`, and `provenance.csv`.
+
 ## 2026-12-02 — PACE-Net/MTN MSE-gap study preregistration
 
 - Before new training or GP6 test inference, froze the eight-configuration
