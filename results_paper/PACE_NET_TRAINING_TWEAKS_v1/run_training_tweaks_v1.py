@@ -31,9 +31,12 @@ for import_path in (ROOT, ROOT / "MTN", ROOT / "results_paper" / "PACE_NET_ACCUR
         sys.path.insert(0, str(import_path))
 
 import run_accuracy_v1 as accuracy  # noqa: E402
-from cv_residual_v1 import ResidualAnchorModel  # noqa: E402
-from context_TF import ContextIndividualTF  # noqa: E402
-from dynamic_fusion_TF import FusionContextIndividualTF  # noqa: E402
+# Reuse the class objects imported by the accuracy module. Importing the same
+# modules both as ``MTN.context_TF`` and ``context_TF`` creates distinct Python
+# class identities and silently bypasses isinstance-based gate/fallback checks.
+ResidualAnchorModel = accuracy.ResidualAnchorModel
+ContextIndividualTF = accuracy.ContextIndividualTF
+FusionContextIndividualTF = accuracy.FusionContextIndividualTF
 
 SEEDS = tuple(range(20260928, 20260938))
 SCREEN_SEED = 20260928
@@ -394,7 +397,7 @@ def summarize_gate_values(values: list) -> float | list[float] | None:
 
 def preflight() -> dict:
     fold_path = OUT / "fold_assignment.json"
-    preflight_path = OUT / "PREFLIGHT.json"
+    preflight_path = OUT / "PREFLIGHT_v2.json"
     train_samples, validation_samples, prep, source_hashes = load_development()
     if len(validation_samples) != 41 or len({(s["video"], s["pid"]) for s in validation_samples}) != 11:
         raise ValueError("Frozen validation partition changed.")
@@ -545,7 +548,7 @@ def model_config_for_run(model_id: str, candidate_id: str,
 
 def run_cv_job(model_id: str, candidate_id: str, changes: list[str], fold_id: int,
                phase: str, gate_diagnostic: str | None = None) -> dict:
-    preflight_path = OUT / "PREFLIGHT.json"
+    preflight_path = OUT / "PREFLIGHT_v2.json"
     if not preflight_path.is_file():
         raise RuntimeError("Run the development-only preflight after the plan commit first.")
     preflight_record = json.loads(preflight_path.read_text(encoding="utf-8"))
@@ -914,7 +917,7 @@ def run_candidate_grid(phase: str, candidates: list[dict], model_ids: tuple[str,
 
 
 def run_stage_a() -> None:
-    preflight_path = OUT / "PREFLIGHT.json"
+    preflight_path = OUT / "PREFLIGHT_v2.json"
     if not preflight_path.is_file():
         raise RuntimeError("Development-only preflight is required before Stage A.")
     run_candidate_grid("stage_a", STAGE_A, MODEL_IDS)
@@ -1999,7 +2002,7 @@ def finalize_results() -> None:
     write_json_or_verify(OUT / "completion_status.json", complete)
     manifest_paths = [
         OUT / name for name in (
-            "PLAN.md", "PREFLIGHT.json", "fold_assignment.json", "STAGE_A_SCREENING.csv",
+            "PLAN.md", "PREFLIGHT.json", "PREFLIGHT_v2.json", "fold_assignment.json", "STAGE_A_SCREENING.csv",
             "GATE_DIAGNOSTICS.csv", "STAGE_B_RECIPE_MAP.json", "STAGE_B_SCREENING.csv",
             "VALIDATION_RECIPE_SELECTION.json", "FINAL_DEVELOPMENT_RUNS.csv", "EVALUATION_LOCK.json",
             "TEST_SEED_METRICS.csv", "TEST_MODEL_SUMMARY.csv", "PAIRED_SEED_COMPARISONS.csv",
