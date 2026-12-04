@@ -1,0 +1,57 @@
+{
+  "created_utc": "2026-12-04T12:56:21.741795+00:00",
+  "development_train_tracks": 62,
+  "development_train_windows": 214,
+  "development_validation_tracks": 11,
+  "development_validation_windows": 41,
+  "development_videos": [
+    "gp_set_0006_vid_0001",
+    "gp_set_0006_vid_0002"
+  ],
+  "fallback_max_error_from_motion_path": {
+    "mtn": null,
+    "pace_no_satie": 0.0,
+    "pace_route": 0.0,
+    "pace_route_satie": 0.0,
+    "pace_satie": 0.0
+  },
+  "fold_manifest_sha256": "4dd23f8e8c6b6c85bf8c55dafcb931d81f1b3f793e59fe078399181934f24a2f",
+  "fold_track_counts": [
+    12,
+    12,
+    13,
+    13,
+    12
+  ],
+  "fold_windows": [
+    43,
+    43,
+    43,
+    43,
+    42
+  ],
+  "neutral_step0_max_error_from_cv": {
+    "mtn": 0.0,
+    "pace_no_satie": 0.0,
+    "pace_route": 0.0,
+    "pace_route_satie": 0.0,
+    "pace_satie": 0.0
+  },
+  "parameter_counts": {
+    "mtn": 133700,
+    "pace_no_satie": 139142,
+    "pace_route": 154007,
+    "pace_route_satie": 145559,
+    "pace_satie": 130694
+  },
+  "plan_commit": "7a0b05438e1b0d3aac424b902c27816a671d37be",
+  "plan_sha256": "c8388a19f581e31524f28b8859f353b3765f6d317615f256f11a7aefd92e72db",
+  "runner_sha256": "5a46fca3eb1cb6b491fc497c1f2ddc81b21d227340ea8554e0b9c11b4cf97c39",
+  "source_hashes": {
+    "development_pickle_prefix_sha256": "63e7d398acb97e16b15d61bd74ed1c9c6cc31be2aa1f010f5972bf1871c56e02",
+    "partition_manifest_sha256": "6182ab52973a5ba90e57adb6389cfe4323dc3e9da053c51bd1b5124e2098a21f",
+    "preparation_metadata_sha256": "a3049c2c80bd1ca12f796a8bd3b0013a547abc02f747d974608f063954b1204e"
+  },
+  "test_inference_started": false,
+  "test_role_deserialized": false
+}
