@@ -1,0 +1,25 @@
+{
+  "complete": false,
+  "counts": {
+    "completed": 324,
+    "failed": 0,
+    "not_started": 0,
+    "started_incomplete": 1
+  },
+  "expected_jobs": 325,
+  "groups": {
+    "complete": 64,
+    "expected": 65,
+    "partial": 1
+  },
+  "incomplete_run": "runs/stage_a/CLIP/pace_no_satie/fold_2",
+  "mean_minutes_per_complete_configuration_model_group": 26.945620070963532,
+  "mean_minutes_per_completed_run": 5.379438273847736,
+  "phase": "stage_a",
+  "plan_sha256": "c8388a19f581e31524f28b8859f353b3765f6d317615f256f11a7aefd92e72db",
+  "protocol_reason": "The frozen runner preserves started/incomplete runs and the preregistered selection guard requires all 325 Stage A jobs complete. The Stage A budget is exhausted; retrying would add a rerun and violate the fixed budget. Stage B, recipe selection, final training, and test evaluation were not started.",
+  "recorded_utc": "2026-12-05T23:11:50.129100+00:00",
+  "selection_permitted": false,
+  "status": "incomplete_protocol_stop",
+  "test_data_accessed": false
+}
