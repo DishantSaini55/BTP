@@ -579,3 +579,10 @@ Current repository commit observed before this documentation change: `2572a86567
 - Mean wall runtime was **376.917 seconds per fold job** and **31.410 minutes per five-fold (candidate, model) group**. These are observed runtimes, not a change to the frozen run budget.
 - SHA-256: plan `c8388a19f581e31524f28b8859f353b3765f6d317615f256f11a7aefd92e72db`; recipe map `4745b25f771e310eb5952363e4fca79d602ca14aadf43dd77beb41489b26724b`; Stage B table `a124e10609af9acacd248d990e3cbf697b233b970272fa82d2133bde23ddc7da`; status `ef4bb0b5f63651e279d55136e50fa33532b82ead18fd4ae957a7477b39caa3ae`.
 - The ten preregistered terminal gate-diagnostic failures remain reported and selection-ineligible under PLAN.md Section 7; no gate-diagnostic replacement run was made. Validation-only recipe selection is the next stage; no recipe has been selected yet.
+
+
+## 2026-12-06 - PACE-Net training-tweaks validation-only recipe selection
+
+- Ran the frozen selector after Stage A and Stage B reached complete status. It applied the registered score `0.5 ? mean five-fold held-out pixel MSE + 0.5 ? mean existing-validation pixel MSE`, using the preregistered tie-breaks and no gate-diagnostic scores. The resulting artifact records `development_only: true`, `test_data_used: false`, seed 20260928, five folds, and the hashes of PLAN.md, both screening tables, and the Stage B recipe map.
+- Selected recipes: MTN `INIT + LOSS-HUBER` (selection score 1382.345015); PACE without SATIE `INIT` (1384.899824); PACE with SATIE `INIT` (1396.469899); ROUTE `INIT + LOSS-HUBER` (1361.138017); ROUTE+SATIE `INIT + LOSS-HUBER` (1349.629737). The H2 pair uses the shared `INIT` recipe (joint score 1390.684861). All five-fold eligibility checks passed.
+- The selector completed without test-data access. The gate diagnostic grid remains separate and ineligible for selection. The exact selection record is `PACE_NET_TRAINING_TWEAKS_v1/VALIDATION_RECIPE_SELECTION.json`; final development training is the next stage and uses the ten registered seeds.

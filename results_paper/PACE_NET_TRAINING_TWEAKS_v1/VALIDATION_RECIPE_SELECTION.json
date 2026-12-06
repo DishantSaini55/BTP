@@ -1,0 +1,90 @@
+{
+  "created_utc": "2026-12-06T15:22:09.471474+00:00",
+  "cv_seed": 20260928,
+  "development_only": true,
+  "folds": 5,
+  "plan_sha256": "c8388a19f581e31524f28b8859f353b3765f6d317615f256f11a7aefd92e72db",
+  "selected_recipes": {
+    "h2_pair_joint_score": {
+      "candidate_id": "INIT",
+      "changes": [
+        "INIT"
+      ],
+      "pair_score_rule": "equal-weighted mean of PACE without SATIE and PACE with SATIE scores",
+      "selection_score": 1390.684861263332,
+      "tie_break": "fewer changes, then preregistered candidate order"
+    },
+    "mtn": {
+      "candidate_id": "top2__INIT__LOSS-HUBER",
+      "changes": [
+        "INIT",
+        "LOSS-HUBER"
+      ],
+      "criterion": "0.5 * mean five-fold held-out pixel MSE + 0.5 * mean existing-validation pixel MSE",
+      "folds_completed": 5,
+      "mean_existing_validation_mse": 1427.2210389114007,
+      "mean_fold_heldout_mse": 1337.4689901852528,
+      "model_id": "mtn",
+      "phase": "stage_b",
+      "selection_score": 1382.3450145483268
+    },
+    "pace_no_satie": {
+      "candidate_id": "INIT",
+      "changes": [
+        "INIT"
+      ],
+      "criterion": "0.5 * mean five-fold held-out pixel MSE + 0.5 * mean existing-validation pixel MSE",
+      "folds_completed": 5,
+      "mean_existing_validation_mse": 1514.291343158629,
+      "mean_fold_heldout_mse": 1255.5083038649025,
+      "model_id": "pace_no_satie",
+      "phase": "stage_a",
+      "selection_score": 1384.8998235117656
+    },
+    "pace_route": {
+      "candidate_id": "top2__INIT__LOSS-HUBER",
+      "changes": [
+        "INIT",
+        "LOSS-HUBER"
+      ],
+      "criterion": "0.5 * mean five-fold held-out pixel MSE + 0.5 * mean existing-validation pixel MSE",
+      "folds_completed": 5,
+      "mean_existing_validation_mse": 1395.555777103145,
+      "mean_fold_heldout_mse": 1326.7202573158415,
+      "model_id": "pace_route",
+      "phase": "stage_b",
+      "selection_score": 1361.1380172094935
+    },
+    "pace_route_satie": {
+      "candidate_id": "top2__INIT__LOSS-HUBER",
+      "changes": [
+        "INIT",
+        "LOSS-HUBER"
+      ],
+      "criterion": "0.5 * mean five-fold held-out pixel MSE + 0.5 * mean existing-validation pixel MSE",
+      "folds_completed": 5,
+      "mean_existing_validation_mse": 1440.2724967212212,
+      "mean_fold_heldout_mse": 1258.9869766807767,
+      "model_id": "pace_route_satie",
+      "phase": "stage_b",
+      "selection_score": 1349.629736700999
+    },
+    "pace_satie": {
+      "candidate_id": "INIT",
+      "changes": [
+        "INIT"
+      ],
+      "criterion": "0.5 * mean five-fold held-out pixel MSE + 0.5 * mean existing-validation pixel MSE",
+      "folds_completed": 5,
+      "mean_existing_validation_mse": 1509.2679744534375,
+      "mean_fold_heldout_mse": 1283.6718235763599,
+      "model_id": "pace_satie",
+      "phase": "stage_a",
+      "selection_score": 1396.4698990148986
+    }
+  },
+  "stage_a_screening_sha256": "eaea0ec12b648bb514ad4cb14a2373a5ad40c4393d0773ef3b73de018a8ce3c0",
+  "stage_b_recipe_map_sha256": "4745b25f771e310eb5952363e4fca79d602ca14aadf43dd77beb41489b26724b",
+  "stage_b_screening_sha256": "a124e10609af9acacd248d990e3cbf697b233b970272fa82d2133bde23ddc7da",
+  "test_data_used": false
+}
