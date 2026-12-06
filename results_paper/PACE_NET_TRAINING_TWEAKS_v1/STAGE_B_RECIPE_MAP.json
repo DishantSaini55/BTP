@@ -1,0 +1,433 @@
+{
+  "created_utc": "2026-12-06T08:13:09.501176+00:00",
+  "model_candidates": {
+    "mtn": [
+      {
+        "changes": [
+          "INIT",
+          "LOSS-HUBER"
+        ],
+        "factor_groups": [
+          "INIT",
+          "LOSS"
+        ],
+        "id": "top2__INIT__LOSS-HUBER",
+        "stage_a_ranks": [
+          "INIT",
+          "LOSS-HUBER"
+        ]
+      },
+      {
+        "changes": [
+          "INIT",
+          "LOSS-HUBER",
+          "CLIP"
+        ],
+        "factor_groups": [
+          "INIT",
+          "LOSS",
+          "CLIPPING"
+        ],
+        "id": "top3__INIT__LOSS-HUBER__CLIP",
+        "stage_a_ranks": [
+          "INIT",
+          "LOSS-HUBER",
+          "CLIP"
+        ]
+      }
+    ],
+    "pace_no_satie": [
+      {
+        "changes": [
+          "INIT",
+          "LOSS-HUBER"
+        ],
+        "factor_groups": [
+          "INIT",
+          "LOSS"
+        ],
+        "id": "top2__INIT__LOSS-HUBER",
+        "stage_a_ranks": [
+          "INIT",
+          "LOSS-HUBER"
+        ]
+      },
+      {
+        "changes": [
+          "INIT",
+          "LOSS-HUBER",
+          "CLIP"
+        ],
+        "factor_groups": [
+          "INIT",
+          "LOSS",
+          "CLIPPING"
+        ],
+        "id": "top3__INIT__LOSS-HUBER__CLIP",
+        "stage_a_ranks": [
+          "INIT",
+          "LOSS-HUBER",
+          "CLIP"
+        ]
+      }
+    ],
+    "pace_route": [
+      {
+        "changes": [
+          "INIT",
+          "LOSS-HUBER"
+        ],
+        "factor_groups": [
+          "INIT",
+          "LOSS"
+        ],
+        "id": "top2__INIT__LOSS-HUBER",
+        "stage_a_ranks": [
+          "INIT",
+          "LOSS-HUBER"
+        ]
+      },
+      {
+        "changes": [
+          "INIT",
+          "LOSS-HUBER",
+          "CLIP"
+        ],
+        "factor_groups": [
+          "INIT",
+          "LOSS",
+          "CLIPPING"
+        ],
+        "id": "top3__INIT__LOSS-HUBER__CLIP",
+        "stage_a_ranks": [
+          "INIT",
+          "LOSS-HUBER",
+          "CLIP"
+        ]
+      }
+    ],
+    "pace_route_satie": [
+      {
+        "changes": [
+          "INIT",
+          "LOSS-HUBER"
+        ],
+        "factor_groups": [
+          "INIT",
+          "LOSS"
+        ],
+        "id": "top2__INIT__LOSS-HUBER",
+        "stage_a_ranks": [
+          "INIT",
+          "LOSS-HUBER"
+        ]
+      },
+      {
+        "changes": [
+          "INIT",
+          "LOSS-HUBER",
+          "CLIP"
+        ],
+        "factor_groups": [
+          "INIT",
+          "LOSS",
+          "CLIPPING"
+        ],
+        "id": "top3__INIT__LOSS-HUBER__CLIP",
+        "stage_a_ranks": [
+          "INIT",
+          "LOSS-HUBER",
+          "CLIP"
+        ]
+      }
+    ],
+    "pace_satie": [
+      {
+        "changes": [
+          "INIT",
+          "LOSS-HUBER"
+        ],
+        "factor_groups": [
+          "INIT",
+          "LOSS"
+        ],
+        "id": "top2__INIT__LOSS-HUBER",
+        "stage_a_ranks": [
+          "INIT",
+          "LOSS-HUBER"
+        ]
+      },
+      {
+        "changes": [
+          "INIT",
+          "LOSS-HUBER",
+          "CLIP"
+        ],
+        "factor_groups": [
+          "INIT",
+          "LOSS",
+          "CLIPPING"
+        ],
+        "id": "top3__INIT__LOSS-HUBER__CLIP",
+        "stage_a_ranks": [
+          "INIT",
+          "LOSS-HUBER",
+          "CLIP"
+        ]
+      }
+    ]
+  },
+  "plan_sha256": "c8388a19f581e31524f28b8859f353b3765f6d317615f256f11a7aefd92e72db",
+  "rankings": {
+    "h2_pair": [
+      {
+        "candidate_id": "INIT",
+        "factor_group": "INIT",
+        "score": 1390.684861263332
+      },
+      {
+        "candidate_id": "LOSS-HUBER",
+        "factor_group": "LOSS",
+        "score": 1587.9235425859301
+      },
+      {
+        "candidate_id": "CLIP",
+        "factor_group": "CLIPPING",
+        "score": 1595.7839358953643
+      },
+      {
+        "candidate_id": "EMA",
+        "factor_group": "WEIGHT_AVERAGING",
+        "score": 1681.0191564465454
+      },
+      {
+        "candidate_id": "OPT-ADAMW",
+        "factor_group": "OPTIMIZER/LR",
+        "score": 1693.050443642072
+      },
+      {
+        "candidate_id": "WARMUP",
+        "factor_group": "SCHEDULE",
+        "score": 1711.9383909729218
+      },
+      {
+        "candidate_id": "SCHED-COS",
+        "factor_group": "SCHEDULE",
+        "score": 1741.0892891236035
+      },
+      {
+        "candidate_id": "LR-5E4",
+        "factor_group": "OPTIMIZER/LR",
+        "score": 1741.1977218313464
+      },
+      {
+        "candidate_id": "DROP-2",
+        "factor_group": "DROPOUT",
+        "score": 1752.948222463329
+      },
+      {
+        "candidate_id": "LR-3E4",
+        "factor_group": "OPTIMIZER/LR",
+        "score": 1820.2433437242212
+      },
+      {
+        "candidate_id": "DROP-0",
+        "factor_group": "DROPOUT",
+        "score": 1858.952743619273
+      },
+      {
+        "candidate_id": "LOSS-LATE-CENTER",
+        "factor_group": "LOSS",
+        "score": 2348.7066134402103
+      }
+    ],
+    "mtn": [
+      {
+        "candidate_id": "INIT",
+        "factor_group": "INIT",
+        "score": 1426.7687500682896
+      },
+      {
+        "candidate_id": "LOSS-HUBER",
+        "factor_group": "LOSS",
+        "score": 1634.380707654187
+      },
+      {
+        "candidate_id": "CLIP",
+        "factor_group": "CLIPPING",
+        "score": 1657.1108760920956
+      },
+      {
+        "candidate_id": "EMA",
+        "factor_group": "WEIGHT_AVERAGING",
+        "score": 1741.8809785325295
+      },
+      {
+        "candidate_id": "WARMUP",
+        "factor_group": "SCHEDULE",
+        "score": 1747.5068923246458
+      },
+      {
+        "candidate_id": "OPT-ADAMW",
+        "factor_group": "OPTIMIZER/LR",
+        "score": 1756.5056204549298
+      },
+      {
+        "candidate_id": "DROP-2",
+        "factor_group": "DROPOUT",
+        "score": 1772.9979174521504
+      },
+      {
+        "candidate_id": "LR-5E4",
+        "factor_group": "OPTIMIZER/LR",
+        "score": 1780.270549276749
+      },
+      {
+        "candidate_id": "SCHED-COS",
+        "factor_group": "SCHEDULE",
+        "score": 1797.2466070879782
+      },
+      {
+        "candidate_id": "LR-3E4",
+        "factor_group": "OPTIMIZER/LR",
+        "score": 1833.3575803898232
+      },
+      {
+        "candidate_id": "DROP-0",
+        "factor_group": "DROPOUT",
+        "score": 1841.8854077439657
+      },
+      {
+        "candidate_id": "LOSS-LATE-CENTER",
+        "factor_group": "LOSS",
+        "score": 2323.718200449239
+      }
+    ],
+    "pace_route": [
+      {
+        "candidate_id": "INIT",
+        "factor_group": "INIT",
+        "score": 1370.753890081734
+      },
+      {
+        "candidate_id": "LOSS-HUBER",
+        "factor_group": "LOSS",
+        "score": 1632.27433566127
+      },
+      {
+        "candidate_id": "CLIP",
+        "factor_group": "CLIPPING",
+        "score": 1675.0896036674792
+      },
+      {
+        "candidate_id": "DROP-2",
+        "factor_group": "DROPOUT",
+        "score": 1714.6922255425948
+      },
+      {
+        "candidate_id": "WARMUP",
+        "factor_group": "SCHEDULE",
+        "score": 1720.1974506666986
+      },
+      {
+        "candidate_id": "EMA",
+        "factor_group": "WEIGHT_AVERAGING",
+        "score": 1723.9994460441044
+      },
+      {
+        "candidate_id": "OPT-ADAMW",
+        "factor_group": "OPTIMIZER/LR",
+        "score": 1742.8826701094517
+      },
+      {
+        "candidate_id": "LR-5E4",
+        "factor_group": "OPTIMIZER/LR",
+        "score": 1748.366865026504
+      },
+      {
+        "candidate_id": "SCHED-COS",
+        "factor_group": "SCHEDULE",
+        "score": 1790.886799250174
+      },
+      {
+        "candidate_id": "LR-3E4",
+        "factor_group": "OPTIMIZER/LR",
+        "score": 1818.208472063022
+      },
+      {
+        "candidate_id": "DROP-0",
+        "factor_group": "DROPOUT",
+        "score": 1948.1955095959377
+      },
+      {
+        "candidate_id": "LOSS-LATE-CENTER",
+        "factor_group": "LOSS",
+        "score": 2379.2741158916847
+      }
+    ],
+    "pace_route_satie": [
+      {
+        "candidate_id": "INIT",
+        "factor_group": "INIT",
+        "score": 1405.4807945444811
+      },
+      {
+        "candidate_id": "LOSS-HUBER",
+        "factor_group": "LOSS",
+        "score": 1620.4912309519564
+      },
+      {
+        "candidate_id": "CLIP",
+        "factor_group": "CLIPPING",
+        "score": 1643.7259951463288
+      },
+      {
+        "candidate_id": "OPT-ADAMW",
+        "factor_group": "OPTIMIZER/LR",
+        "score": 1680.7532416856368
+      },
+      {
+        "candidate_id": "EMA",
+        "factor_group": "WEIGHT_AVERAGING",
+        "score": 1681.3435882251367
+      },
+      {
+        "candidate_id": "DROP-2",
+        "factor_group": "DROPOUT",
+        "score": 1736.050928520137
+      },
+      {
+        "candidate_id": "WARMUP",
+        "factor_group": "SCHEDULE",
+        "score": 1748.6370972988964
+      },
+      {
+        "candidate_id": "LR-5E4",
+        "factor_group": "OPTIMIZER/LR",
+        "score": 1778.8820329964888
+      },
+      {
+        "candidate_id": "LR-3E4",
+        "factor_group": "OPTIMIZER/LR",
+        "score": 1790.247480005103
+      },
+      {
+        "candidate_id": "SCHED-COS",
+        "factor_group": "SCHEDULE",
+        "score": 1795.580132976144
+      },
+      {
+        "candidate_id": "DROP-0",
+        "factor_group": "DROPOUT",
+        "score": 1864.2012742023508
+      },
+      {
+        "candidate_id": "LOSS-LATE-CENTER",
+        "factor_group": "LOSS",
+        "score": 2346.421185211929
+      }
+    ]
+  },
+  "rule": "best two and best three distinct Stage-A factor groups; H2 combinations shared",
+  "stage_a_screening_sha256": "eaea0ec12b648bb514ad4cb14a2373a5ad40c4393d0773ef3b73de018a8ce3c0"
+}
