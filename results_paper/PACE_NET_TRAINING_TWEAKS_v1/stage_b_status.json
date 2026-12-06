@@ -1,0 +1,11 @@
+{
+  "complete": true,
+  "counts": {
+    "completed": 50,
+    "failed": 0,
+    "not_started": 0,
+    "started_incomplete": 0
+  },
+  "expected_jobs": 50,
+  "plan_sha256": "c8388a19f581e31524f28b8859f353b3765f6d317615f256f11a7aefd92e72db"
+}
