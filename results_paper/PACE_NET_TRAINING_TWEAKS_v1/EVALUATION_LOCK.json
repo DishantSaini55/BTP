@@ -1,0 +1,316 @@
+{
+  "external_official_test_sets_loaded": false,
+  "final_training_status_sha256": "aae67d35c02bb66f8d863eebf078a7754cb5fc40a87d623d17e6ff8dc86b9164",
+  "locked_utc": "2026-12-06T23:30:53.508339+00:00",
+  "plan_sha256": "c8388a19f581e31524f28b8859f353b3765f6d317615f256f11a7aefd92e72db",
+  "runner_sha256": "6735ded862e378403346fc5fd35351f0793fa4994c98471080be5c1b313e4ee8",
+  "selected_checkpoints": [
+    {
+      "checkpoint_sha256": "f28dd127b0ace4c5bf7f94440aa436d41684f4fc290a5a7b2d754e4a10243f66",
+      "model_id": "mtn",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260928
+    },
+    {
+      "checkpoint_sha256": "3c3fda3ca4867a78979c4ffb347c691be0964ee1993c9ae5831d045e7babb072",
+      "model_id": "mtn",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260929
+    },
+    {
+      "checkpoint_sha256": "02a90e50dee3667064162c5ceaa057c1918c720b23eefc9fd59b01cfdd560cf8",
+      "model_id": "mtn",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260930
+    },
+    {
+      "checkpoint_sha256": "b3cd88caaafc34be7eddf311f131113c625303b864a0edbf294f29207a0575a5",
+      "model_id": "mtn",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260931
+    },
+    {
+      "checkpoint_sha256": "d9acca75d140f09aa440105431252da7a1c27de4ee76fc592280e930ae430764",
+      "model_id": "mtn",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260932
+    },
+    {
+      "checkpoint_sha256": "9eea7d115095555bd48a116c41f4ef20ba58b61d47997ca70d03f4b90f19277d",
+      "model_id": "mtn",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260933
+    },
+    {
+      "checkpoint_sha256": "fe5ba20e204e75ce7e4c5aa89414150e5db5ee77ce3b4df73a5b8dec9bacde95",
+      "model_id": "mtn",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260934
+    },
+    {
+      "checkpoint_sha256": "668bb76d5e3e7e924dbeee0d47b152d4e685107be7a4829996c14cf74de1e28b",
+      "model_id": "mtn",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260935
+    },
+    {
+      "checkpoint_sha256": "48af4045884b876013f22baf466562c277173f73817d8035deb0d0b13f9dcade",
+      "model_id": "mtn",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260936
+    },
+    {
+      "checkpoint_sha256": "4bae3f4ed22e4646334348339dbe83dc3feea7dd9a91d476686b0be53b2b1593",
+      "model_id": "mtn",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260937
+    },
+    {
+      "checkpoint_sha256": "7bed982630830b6e6c91928fbb0ab09ed69340b92d645f4acfab8b1cf0e677b5",
+      "model_id": "pace_no_satie",
+      "recipe_id": "INIT",
+      "seed": 20260928
+    },
+    {
+      "checkpoint_sha256": "f707675a76a3ed320bebc12024b8154e4cad2dc0982ffad79b9ea4f8453fe5f9",
+      "model_id": "pace_no_satie",
+      "recipe_id": "INIT",
+      "seed": 20260929
+    },
+    {
+      "checkpoint_sha256": "baf4d2aec785df1a57880df02779dabdf9aafb56be4d5d2a19eaba6e17375170",
+      "model_id": "pace_no_satie",
+      "recipe_id": "INIT",
+      "seed": 20260930
+    },
+    {
+      "checkpoint_sha256": "e3547bd401154656301c8ec90ffc4767edd62fdd8d22e262a9df487e838f44ab",
+      "model_id": "pace_no_satie",
+      "recipe_id": "INIT",
+      "seed": 20260931
+    },
+    {
+      "checkpoint_sha256": "b42e325323414d595dd803a6ee1cd523558d0c978f08c2ca94468ff1971f78a5",
+      "model_id": "pace_no_satie",
+      "recipe_id": "INIT",
+      "seed": 20260932
+    },
+    {
+      "checkpoint_sha256": "744a477fa86ca6396948c49e819e6cb89f8094594e1796a305a6ac6bffd5bb88",
+      "model_id": "pace_no_satie",
+      "recipe_id": "INIT",
+      "seed": 20260933
+    },
+    {
+      "checkpoint_sha256": "fd8540da6e8775b503de6479a90790e1ecb69001d1d296cd1caf82a8fe7d18dc",
+      "model_id": "pace_no_satie",
+      "recipe_id": "INIT",
+      "seed": 20260934
+    },
+    {
+      "checkpoint_sha256": "167240dc28f9cdb622047c33db44b0f3b7be94733852123ff80ec779aa1fb6c7",
+      "model_id": "pace_no_satie",
+      "recipe_id": "INIT",
+      "seed": 20260935
+    },
+    {
+      "checkpoint_sha256": "10c1bafb805a760e5796a2b1332a4228d24663d06a1964b25211b2dccf12495d",
+      "model_id": "pace_no_satie",
+      "recipe_id": "INIT",
+      "seed": 20260936
+    },
+    {
+      "checkpoint_sha256": "94a314085195002631e01614ca2cc4de281a0b01187be5bcd70121ead0d08524",
+      "model_id": "pace_no_satie",
+      "recipe_id": "INIT",
+      "seed": 20260937
+    },
+    {
+      "checkpoint_sha256": "d2cffdc2d6d321de96d8b61a5c5f6711ceff8c325cb698fd6dd4ecf53542150a",
+      "model_id": "pace_satie",
+      "recipe_id": "INIT",
+      "seed": 20260928
+    },
+    {
+      "checkpoint_sha256": "a3670ccd2715d6d7578b832e622399d0ac2207cacadc1f7d85a33325935e4e4f",
+      "model_id": "pace_satie",
+      "recipe_id": "INIT",
+      "seed": 20260929
+    },
+    {
+      "checkpoint_sha256": "7003b62c656393ad5cc4f1bf213553da9fb4b65f988ba772ab62642c414f8e39",
+      "model_id": "pace_satie",
+      "recipe_id": "INIT",
+      "seed": 20260930
+    },
+    {
+      "checkpoint_sha256": "72d2fc0d0c78bf85d389433d2388ae6526634cb9ce66497447540ef98086a92d",
+      "model_id": "pace_satie",
+      "recipe_id": "INIT",
+      "seed": 20260931
+    },
+    {
+      "checkpoint_sha256": "2e5cd831e754f0aeb4ec6861f13d600b6ee3240e2e53dd91d6d592a5eafd1709",
+      "model_id": "pace_satie",
+      "recipe_id": "INIT",
+      "seed": 20260932
+    },
+    {
+      "checkpoint_sha256": "16fefd00d54e5ce3140abb983b6437e184cf709e0c95396df11050353abd6829",
+      "model_id": "pace_satie",
+      "recipe_id": "INIT",
+      "seed": 20260933
+    },
+    {
+      "checkpoint_sha256": "b572d551d60d842489ad6806910aed98ae9dce5d5f1cde74face2345baa793f5",
+      "model_id": "pace_satie",
+      "recipe_id": "INIT",
+      "seed": 20260934
+    },
+    {
+      "checkpoint_sha256": "fdd33c4b9ce781abf8c470d45fc07e88324a577fac4a90a4fb1f84737c927703",
+      "model_id": "pace_satie",
+      "recipe_id": "INIT",
+      "seed": 20260935
+    },
+    {
+      "checkpoint_sha256": "0e436c7dcb32e163086bf19bc5dd42bb27c90086a8092aa2788859577f6e447b",
+      "model_id": "pace_satie",
+      "recipe_id": "INIT",
+      "seed": 20260936
+    },
+    {
+      "checkpoint_sha256": "f03a7a3314d4162dfcbd4287e3e6bd6378e0f72a29b246a5cbed0c0833333642",
+      "model_id": "pace_satie",
+      "recipe_id": "INIT",
+      "seed": 20260937
+    },
+    {
+      "checkpoint_sha256": "7c9d0a37492816764d5e5c1ecd469376cc4f2782bd1048ea7d878cb2b5d6f58b",
+      "model_id": "pace_route",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260928
+    },
+    {
+      "checkpoint_sha256": "7b120e07cef39b3d49f4f1d3f3e7847350aeca2bd16c535a51cae66551ea6367",
+      "model_id": "pace_route",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260929
+    },
+    {
+      "checkpoint_sha256": "48c205a4e2ee8fbdbe511e1cd50f53a2aa93779e0d8b933dd03d57b441def4ed",
+      "model_id": "pace_route",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260930
+    },
+    {
+      "checkpoint_sha256": "15f91ae5bafc014cbbf64c7c1bea3054b1694c4f2f00ea65c193d84fd0f6f166",
+      "model_id": "pace_route",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260931
+    },
+    {
+      "checkpoint_sha256": "33da97ad5f1596fb17d71062840c5dd311162b931c937ebb6904ef3c585c2c21",
+      "model_id": "pace_route",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260932
+    },
+    {
+      "checkpoint_sha256": "286b0aa338285436459cd64e7028714819eb6f07a93b0ff80462f60e2037c46e",
+      "model_id": "pace_route",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260933
+    },
+    {
+      "checkpoint_sha256": "854477ccf74ebbeec9d305e03d854965388de6c67c685158f2d3c575eddee3c1",
+      "model_id": "pace_route",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260934
+    },
+    {
+      "checkpoint_sha256": "67676c8b61f0aa9d1cc5f78f9550d834b20a75c6d0dc51e07d8d97845971dab4",
+      "model_id": "pace_route",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260935
+    },
+    {
+      "checkpoint_sha256": "47b09f05b6fd840cf70afe37ba8679bb731d6e851b8a34fc7bc97062b24e7cc6",
+      "model_id": "pace_route",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260936
+    },
+    {
+      "checkpoint_sha256": "6df8e367029e3dc5e9b06a58feaf044c9547afd9d226f75fced16f93dd0f4d76",
+      "model_id": "pace_route",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260937
+    },
+    {
+      "checkpoint_sha256": "ed614f31e056454322a329d73f6b251dd518613d59c55c8660bad043b59541af",
+      "model_id": "pace_route_satie",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260928
+    },
+    {
+      "checkpoint_sha256": "4253bc9dc35042f69955697ca927e49feca86eb660469c238b199b072117163b",
+      "model_id": "pace_route_satie",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260929
+    },
+    {
+      "checkpoint_sha256": "f809fa993b47e74b142a53c0e2d4435d7fee062bf8711b0445f1b26896e1d7f5",
+      "model_id": "pace_route_satie",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260930
+    },
+    {
+      "checkpoint_sha256": "a2c5d78daa9ef0b3ea97c1559d985a806f86851a01f0827358078e1791a78c2c",
+      "model_id": "pace_route_satie",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260931
+    },
+    {
+      "checkpoint_sha256": "8c1e0046d60a860413e6002f1ce35682762fcbe36af634a03f8d06f47fb1a86b",
+      "model_id": "pace_route_satie",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260932
+    },
+    {
+      "checkpoint_sha256": "ba8cc7abaa482a9a5ebe6f17e2b2b6980b24f722e4b195059e0233a9cbe6012b",
+      "model_id": "pace_route_satie",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260933
+    },
+    {
+      "checkpoint_sha256": "fe08f849c44333b5085334d02e9848c38c3f1e40cd98a2afaf1e808d24eaf0da",
+      "model_id": "pace_route_satie",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260934
+    },
+    {
+      "checkpoint_sha256": "341480515765ec37f97b9b5d2cd083089ff96b4ab134a1991200e6680775f1ba",
+      "model_id": "pace_route_satie",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260935
+    },
+    {
+      "checkpoint_sha256": "0666a76a21cf87e8a9a64730b44fb2e6db3787f8454d85febc83a2905f47f5e0",
+      "model_id": "pace_route_satie",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260936
+    },
+    {
+      "checkpoint_sha256": "a79fc70246a2dc53e3d85d127b714f458048fb1e56b40f086482f505a226e000",
+      "model_id": "pace_route_satie",
+      "recipe_id": "top2__INIT__LOSS-HUBER",
+      "seed": 20260937
+    }
+  ],
+  "selection_sha256": "a51b3f480da1e3ece67bdf5c2ad39c46a82afea5c51e7a912768790b5add7fa3",
+  "split_metadata_test_sample_id_sha256": "6e19d53af0552d271ec1ec7dfd63c0a9aaa803d52250b018fdcbdbf655a71dbe",
+  "test_passes_per_model_seed": 1,
+  "test_role_loaded": false,
+  "test_sample_id_sha256": "5a1bf3b7628314ab388ecbd09c42ac0fc89b14887109959f04606a08d7a73d37",
+  "test_video": "gp_set_0006_vid_0003",
+  "test_windows": 217
+}
