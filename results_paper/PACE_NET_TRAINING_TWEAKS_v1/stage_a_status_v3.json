@@ -1,0 +1,22 @@
+{
+  "amendment_id": "AMENDMENT_1",
+  "attempt_history": {
+    "amendment_1_rerun": "completed",
+    "original_attempts": {
+      "completed": 324,
+      "failed": 0,
+      "not_started": 0,
+      "started_incomplete": 1
+    },
+    "total_execution_attempts": 326
+  },
+  "complete": true,
+  "counts": {
+    "completed": 325,
+    "failed": 0,
+    "not_started": 0,
+    "started_incomplete": 0
+  },
+  "expected_jobs": 325,
+  "plan_sha256": "c8388a19f581e31524f28b8859f353b3765f6d317615f256f11a7aefd92e72db"
+}
