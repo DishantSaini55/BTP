@@ -1,0 +1,20 @@
+{
+  "amendment_1_additional_execution": 1,
+  "evaluation_lock_sha256": "da7fee7406bda680373614b1cb0e4729f4866598ab41f5883f3bdf8c67fd4ffd",
+  "final_training_jobs": 50,
+  "gate_diagnostics_complete": false,
+  "gate_diagnostics_terminal": true,
+  "gate_failed_jobs": 10,
+  "gate_training_jobs": 20,
+  "official_test_sets_loaded": false,
+  "plan_sha256": "c8388a19f581e31524f28b8859f353b3765f6d317615f256f11a7aefd92e72db",
+  "registered_training_run_ceiling": 455,
+  "scientific_conclusion": "PACE-Net beats MTN on mean test MSE. The selected PACE-Net recipe's SAGE context gate is closed on both development and test data; no gain is attributed to context.",
+  "stage_a_training_jobs": 325,
+  "stage_b_training_jobs": 50,
+  "test_inference_passes": 50,
+  "test_role_loaded_after_lock": true,
+  "test_video": "gp_set_0006_vid_0003",
+  "test_windows": 217,
+  "training_run_ceiling": 456
+}

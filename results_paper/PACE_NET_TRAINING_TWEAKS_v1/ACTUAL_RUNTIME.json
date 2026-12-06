@@ -1,0 +1,33 @@
+{
+  "method": "sum of independently recorded serial per-job durations; excludes command and report-generation overhead",
+  "phases": {
+    "final_training": {
+      "completed_training_jobs": 50,
+      "sum_job_wall_seconds": 28948.375341600127,
+      "sum_training_seconds": 27710.843572399433
+    },
+    "gate_diagnostics": {
+      "completed_training_jobs": 20,
+      "sum_job_wall_seconds": 6010.085902000021,
+      "sum_training_seconds": 5619.429198399681
+    },
+    "stage_a": {
+      "completed_training_jobs": 325,
+      "sum_job_wall_seconds": 104972.17126909998,
+      "sum_training_seconds": 98233.84712050098
+    },
+    "stage_b": {
+      "completed_training_jobs": 50,
+      "sum_job_wall_seconds": 18845.849108299997,
+      "sum_training_seconds": 17628.45221090078
+    },
+    "test_inference": {
+      "completed_single_passes": 50,
+      "sum_inference_wall_seconds": 143.31361359992297
+    }
+  },
+  "sum_training_job_wall_seconds": 158776.48162100013,
+  "sum_training_seconds": 149192.57210220088,
+  "test_inference_wall_hours": 0.039809337111089714,
+  "test_inference_wall_seconds": 143.31361359992297
+}

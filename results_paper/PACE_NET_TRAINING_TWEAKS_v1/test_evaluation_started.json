@@ -1,0 +1,7 @@
+{
+  "evaluation_lock_sha256": "da7fee7406bda680373614b1cb0e4729f4866598ab41f5883f3bdf8c67fd4ffd",
+  "expected_model_seed_passes": 50,
+  "started_utc": "2026-12-06T23:33:20.024728+00:00",
+  "test_role_loaded": false,
+  "warning": "This marker forbids restarting the one-pass test evaluation."
+}

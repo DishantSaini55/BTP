@@ -1,0 +1,3 @@
+hypothesis,left_model,right_model,basis,left_wins,ties,right_wins,windows,left_win_rate_percent,warning
+H1,pace_satie,mtn,mean per-window MSE across paired seed predictions,106,0,111,217,48.8479262672811,descriptive only; overlapping windows from one previously exposed video
+H2,pace_satie,pace_no_satie,mean per-window MSE across paired seed predictions,74,0,143,217,34.10138248847927,descriptive only; overlapping windows from one previously exposed video
