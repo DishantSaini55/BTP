@@ -26,6 +26,8 @@ from torch.utils.data import DataLoader
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent
 PLAN = OUT / "PLAN.md"
+STAGE_A_SCREENING_FILE = "STAGE_A_SCREENING_v3.csv"
+STAGE_A_STATUS_FILE = "stage_a_status_v3.json"
 for import_path in (ROOT, ROOT / "MTN", ROOT / "results_paper" / "PACE_NET_ACCURACY_v1"):
     if str(import_path) not in sys.path:
         sys.path.insert(0, str(import_path))
@@ -547,7 +549,10 @@ def model_config_for_run(model_id: str, candidate_id: str,
 
 
 def run_cv_job(model_id: str, candidate_id: str, changes: list[str], fold_id: int,
-               phase: str, gate_diagnostic: str | None = None) -> dict:
+               phase: str, gate_diagnostic: str | None = None,
+               run_dir_override: Path | None = None, artifact_suffix: str = "",
+               config_override: dict | None = None,
+               start_metadata: dict | None = None) -> dict:
     preflight_path = OUT / "PREFLIGHT_v2.json"
     if not preflight_path.is_file():
         raise RuntimeError("Run the development-only preflight after the plan commit first.")
@@ -572,23 +577,41 @@ def run_cv_job(model_id: str, candidate_id: str, changes: list[str], fold_id: in
     config["plan_sha256"] = sha256_file(PLAN)
     config["runner_sha256"] = sha256_file(Path(__file__))
     config["stats_sha256"] = sha256_bytes(b"".join(stats[key].tobytes() for key in sorted(stats)))
+    if config_override is not None:
+        current_comparable = dict(config)
+        frozen_comparable = dict(config_override)
+        current_comparable.pop("runner_sha256", None)
+        frozen_comparable.pop("runner_sha256", None)
+        if current_comparable != frozen_comparable:
+            raise ValueError("Amended rerun configuration differs from the preserved original configuration.")
+        config = dict(config_override)
     config_hash = sha256_bytes(canonical_json(config))
     phase_name = "gate" if gate_diagnostic else phase
-    run_dir = OUT / "runs" / phase_name / candidate_id / model_id / f"fold_{fold_id}"
-    complete_path = run_dir / "training_complete.json"
+    run_dir = run_dir_override or (OUT / "runs" / phase_name / candidate_id / model_id / f"fold_{fold_id}")
+
+    def artifact_path(name: str) -> Path:
+        path = Path(name)
+        suffix = f"_{artifact_suffix}" if artifact_suffix else ""
+        return run_dir / f"{path.stem}{suffix}{path.suffix}"
+
+    complete_path = artifact_path("training_complete.json")
     if complete_path.exists():
         complete = json.loads(complete_path.read_text(encoding="utf-8"))
         if complete.get("run_config_sha256") != config_hash:
             raise ValueError(f"Completed development run config changed: {run_dir}")
-        return json.loads((run_dir / "run_result.json").read_text(encoding="utf-8"))
-    if (run_dir / "run_started.json").exists():
+        return json.loads(artifact_path("run_result.json").read_text(encoding="utf-8"))
+    if artifact_path("run_started.json").exists():
         raise RuntimeError(f"Started but incomplete run will not be repeated: {run_dir}")
     run_dir.mkdir(parents=True, exist_ok=True)
-    write_json_exclusive(run_dir / "run_config.json", config)
-    write_json_exclusive(run_dir / "run_started.json", {
+    write_json_exclusive(artifact_path("run_config.json"), config)
+    start_record = {
         "started_utc": utc_now(), "run_config_sha256": config_hash,
         "plan_sha256": config["plan_sha256"], "test_role_deserialized": False,
-    })
+        "execution_runner_sha256": sha256_file(Path(__file__)),
+    }
+    if start_metadata:
+        start_record.update(start_metadata)
+    write_json_exclusive(artifact_path("run_started.json"), start_record)
 
     started = time.perf_counter()
     try:
@@ -618,7 +641,7 @@ def run_cv_job(model_id: str, candidate_id: str, changes: list[str], fold_id: in
                     "sha256": sha256_bytes(gate_mean.numpy().tobytes() + gate_std.numpy().tobytes()),
                     "fit_ids_sha256": config["fit_ids_sha256"],
                 }
-                write_json_exclusive(run_dir / "gate_training_context.json", gate_context)
+                write_json_exclusive(artifact_path("gate_training_context.json"), gate_context)
 
         train_loader = accuracy.data_loader(
             train_dataset, shuffle=True, seed=SCREEN_SEED
@@ -718,7 +741,7 @@ def run_cv_job(model_id: str, candidate_id: str, changes: list[str], fold_id: in
         checkpoint_buffer = io.BytesIO()
         torch.save(model.state_dict(), checkpoint_buffer)
         checkpoint_hash = sha256_bytes(checkpoint_buffer.getvalue())
-        write_exclusive(run_dir / "best_model.pt", checkpoint_buffer.getvalue())
+        write_exclusive(artifact_path("best_model.pt"), checkpoint_buffer.getvalue())
         result = {
             "phase": phase_name, "candidate_id": candidate_id, "model_id": model_id,
             "model_label": MODEL_LABELS[model_id], "fold": fold_id, "seed": SCREEN_SEED,
@@ -742,17 +765,18 @@ def run_cv_job(model_id: str, candidate_id: str, changes: list[str], fold_id: in
             "validation_windows": len(validation_rows), "fold_windows": len(cv_rows),
         }
         # Aggregate metrics are sufficient for CV selection; per-window rows are not used to tune a test result.
-        write_json_exclusive(run_dir / "validation_history.json", history)
-        write_json_exclusive(run_dir / "run_result.json", result)
-        write_json_exclusive(run_dir / "training_complete.json", {
+        write_json_exclusive(artifact_path("validation_history.json"), history)
+        write_json_exclusive(artifact_path("run_result.json"), result)
+        write_json_exclusive(complete_path, {
             "completed_utc": utc_now(), "run_config_sha256": config_hash,
             "checkpoint_sha256": checkpoint_hash, "plan_sha256": config["plan_sha256"],
             "test_role_deserialized": False,
+            "execution_runner_sha256": sha256_file(Path(__file__)),
         })
         return result
     except Exception as error:
         try:
-            write_json_exclusive(run_dir / "run_failed.json", {
+            write_json_exclusive(artifact_path("run_failed.json"), {
                 "failed_utc": utc_now(), "error_type": type(error).__name__,
                 "error": str(error), "run_config_sha256": config_hash,
                 "test_role_deserialized": False,
@@ -766,6 +790,10 @@ def stage_a_job_dir(candidate_id: str, model_id: str, fold_id: int) -> Path:
     return OUT / "runs" / "stage_a" / candidate_id / model_id / f"fold_{fold_id}"
 
 
+def stage_a_amendment1_job_dir() -> Path:
+    return OUT / "runs" / "stage_a" / "CLIP" / "pace_no_satie" / "fold_2_rerun_amendment1"
+
+
 def gate_job_dir(candidate_id: str, model_id: str, fold_id: int) -> Path:
     return OUT / "runs" / "gate" / candidate_id / model_id / f"fold_{fold_id}"
 
@@ -774,9 +802,10 @@ def stage_b_job_dir(candidate_id: str, model_id: str, fold_id: int) -> Path:
     return OUT / "runs" / "stage_b" / candidate_id / model_id / f"fold_{fold_id}"
 
 
-def read_cv_job(path: Path) -> dict | None:
-    result_path = path / "run_result.json"
-    if result_path.is_file():
+def read_cv_job(path: Path, suffix: str = "") -> dict | None:
+    result_path = path / f"run_result{suffix}.json"
+    complete_path = path / f"training_complete{suffix}.json"
+    if result_path.is_file() and complete_path.is_file():
         return json.loads(result_path.read_text(encoding="utf-8"))
     return None
 
@@ -789,13 +818,22 @@ def cv_rows(phase: str, candidates: list[dict], model_ids: tuple[str, ...],
             for fold_id in range(CV_FOLDS):
                 if phase == "stage_a":
                     path = stage_a_job_dir(candidate["id"], model_id, fold_id)
+                    run_attempt = "original"
+                    if (candidate["id"], model_id, fold_id) == ("CLIP", "pace_no_satie", 2):
+                        amended_path = stage_a_amendment1_job_dir()
+                        if amended_path.exists() and any(amended_path.iterdir()):
+                            path = amended_path
+                            run_attempt = "amendment_1_rerun"
                 elif phase == "stage_b":
                     path = stage_b_job_dir(candidate["id"], model_id, fold_id)
+                    run_attempt = "original"
                 else:
                     path = gate_job_dir(candidate["id"], model_id, fold_id)
-                result = read_cv_job(path)
-                failed_path = path / "run_failed.json"
-                started_path = path / "run_started.json"
+                    run_attempt = "original"
+                suffix = "_amendment1" if run_attempt == "amendment_1_rerun" else ""
+                result = read_cv_job(path, suffix)
+                failed_path = path / f"run_failed{suffix}.json"
+                started_path = path / f"run_started{suffix}.json"
                 if result is None:
                     if not include_missing and not failed_path.is_file():
                         continue
@@ -806,7 +844,9 @@ def cv_rows(phase: str, candidates: list[dict], model_ids: tuple[str, ...],
                         "model_id": model_id, "model_label": MODEL_LABELS[model_id],
                         "fold": fold_id, "status": "failed" if failure else (
                             "started_incomplete" if started_path.is_file() else "not_started"
-                        ), "error_type": failure.get("error_type", ""),
+                        ), "run_attempt": run_attempt,
+                        "superseded_attempt_status": "started_incomplete" if run_attempt == "amendment_1_rerun" else "",
+                        "error_type": failure.get("error_type", ""),
                         "error": failure.get("error", ""),
                     })
                     continue
@@ -816,7 +856,9 @@ def cv_rows(phase: str, candidates: list[dict], model_ids: tuple[str, ...],
                     "phase": phase, "candidate_id": candidate["id"],
                     "changes": "+".join(candidate.get("changes", [])),
                     "model_id": model_id, "model_label": MODEL_LABELS[model_id],
-                    "fold": fold_id, "status": "completed", "error_type": "", "error": "",
+                    "fold": fold_id, "status": "completed", "run_attempt": run_attempt,
+                    "superseded_attempt_status": "started_incomplete" if run_attempt == "amendment_1_rerun" else "",
+                    "error_type": "", "error": "",
                     "fit_windows": result["fold_fit_windows"],
                     "heldout_windows": result["fold_heldout_windows"],
                     "fit_tracks": result["fold_fit_tracks"],
@@ -846,6 +888,7 @@ def cv_rows(phase: str, candidates: list[dict], model_ids: tuple[str, ...],
 
 CV_CSV_FIELDS = [
     "phase", "candidate_id", "changes", "model_id", "model_label", "fold", "status",
+    "run_attempt", "superseded_attempt_status",
     "error_type", "error", "fit_windows", "heldout_windows", "fit_tracks", "heldout_tracks",
     "best_epoch", "epochs_completed", "stopping_reason", "training_seconds", "wall_seconds",
     "fold_mse", "fold_cmse", "fold_cfmse", "validation_mse", "validation_cmse",
@@ -921,19 +964,164 @@ def run_stage_a() -> None:
     if not preflight_path.is_file():
         raise RuntimeError("Development-only preflight is required before Stage A.")
     run_candidate_grid("stage_a", STAGE_A, MODEL_IDS)
+    write_stage_a_summary()
+
+
+def write_stage_a_summary() -> None:
+    previous_status_path = OUT / "stage_a_status_v2.json"
+    if not previous_status_path.is_file():
+        raise RuntimeError("The preserved Stage A v2 status is required for amendment closeout.")
+    previous_status = json.loads(previous_status_path.read_text(encoding="utf-8"))
+    if previous_status.get("counts") != {
+        "completed": 324, "failed": 0, "not_started": 0, "started_incomplete": 1,
+    }:
+        raise RuntimeError("Preserved Stage A v2 attempt counts differ from the documented amendment trigger.")
+    rerun_dir = stage_a_amendment1_job_dir()
+    rerun_suffix = "_amendment1"
+    rerun_started = rerun_dir / f"run_started{rerun_suffix}.json"
+    rerun_complete = rerun_dir / f"training_complete{rerun_suffix}.json"
+    rerun_failed = rerun_dir / f"run_failed{rerun_suffix}.json"
+    if not (rerun_started.is_file() or rerun_complete.is_file() or rerun_failed.is_file()):
+        raise RuntimeError("The one Amendment 1 attempt has not yet been recorded.")
     rows = cv_rows("stage_a", STAGE_A, MODEL_IDS)
-    write_csv_or_verify(OUT / "STAGE_A_SCREENING.csv", rows, CV_CSV_FIELDS)
+    write_csv_or_verify(OUT / STAGE_A_SCREENING_FILE, rows, CV_CSV_FIELDS)
     counts = {status: sum(row["status"] == status for row in rows)
               for status in ("completed", "failed", "started_incomplete", "not_started")}
-    write_json_or_verify(OUT / "stage_a_status.json", {
+    if rerun_complete.is_file():
+        rerun_status = "completed"
+    elif rerun_failed.is_file():
+        rerun_status = "failed"
+    elif rerun_started.is_file():
+        rerun_status = "started_incomplete"
+    else:
+        rerun_status = "not_started"
+    status = {
         "plan_sha256": sha256_file(PLAN), "expected_jobs": len(STAGE_A) * len(MODEL_IDS) * CV_FOLDS,
         "counts": counts, "complete": counts["completed"] == len(STAGE_A) * len(MODEL_IDS) * CV_FOLDS,
-    })
+        "amendment_id": "AMENDMENT_1",
+        "attempt_history": {
+            "original_attempts": previous_status["counts"],
+            "amendment_1_rerun": rerun_status,
+            "total_execution_attempts": sum(previous_status["counts"].values())
+            + (1 if rerun_status != "not_started" else 0),
+        },
+    }
+    write_json_or_verify(OUT / STAGE_A_STATUS_FILE, status)
+    manifest_paths = [
+        OUT / "PLAN.md", OUT / "AMENDMENT_1.md", Path(__file__).resolve(),
+        OUT / "fold_assignment.json", OUT / "PREFLIGHT_v2.json",
+        OUT / "STAGE_A_SCREENING_v2.csv", OUT / "stage_a_status_v2.json",
+        OUT / "STAGE_A_CLOSEOUT_v1.md", OUT / "STAGE_A_ARTIFACT_HASHES_v2.csv",
+        OUT / STAGE_A_SCREENING_FILE, OUT / STAGE_A_STATUS_FILE,
+    ]
+    run_root = OUT / "runs" / "stage_a"
+    manifest_paths.extend(path for path in run_root.rglob("*") if path.is_file())
+    manifest_rows = [{
+        "path": path.relative_to(OUT).as_posix(), "bytes": path.stat().st_size,
+        "sha256": sha256_file(path),
+    } for path in sorted(set(manifest_paths), key=lambda item: item.as_posix()) if path.is_file()]
+    write_csv_or_verify(
+        OUT / "STAGE_A_ARTIFACT_HASHES_v3.csv", manifest_rows,
+        ["path", "bytes", "sha256"],
+    )
+
+
+def close_stage_a_amendment1() -> None:
+    write_stage_a_summary()
+
+
+def run_amendment1_missing_stage_a() -> None:
+    candidate_id, model_id, fold_id = "CLIP", "pace_no_satie", 2
+    original_dir = stage_a_job_dir(candidate_id, model_id, fold_id)
+    original_config_path = original_dir / "run_config.json"
+    original_start_path = original_dir / "run_started.json"
+    if not original_config_path.is_file() or not original_start_path.is_file():
+        raise RuntimeError("The original incomplete attempt is not present; refusing an unregistered run.")
+    for name in ("run_result.json", "training_complete.json", "run_failed.json"):
+        if (original_dir / name).exists():
+            raise RuntimeError(f"Original attempt state changed ({name} exists); stop for review.")
+    original_config = json.loads(original_config_path.read_text(encoding="utf-8"))
+    original_start = json.loads(original_start_path.read_text(encoding="utf-8"))
+    if (original_config.get("phase"), original_config.get("candidate_id"), original_config.get("model_id"),
+            original_config.get("fold"), original_config.get("seed")) != (
+            "stage_a", candidate_id, model_id, fold_id, SCREEN_SEED):
+        raise RuntimeError("Original config does not match the sole run authorized by AMENDMENT_1.")
+    if original_start.get("test_role_deserialized") is not False:
+        raise RuntimeError("Original attempt does not certify development-only execution.")
+    if original_start.get("run_config_sha256") != sha256_file(original_config_path):
+        raise RuntimeError("Original run-start config hash does not match its saved config.")
+    if original_start.get("plan_sha256") != sha256_file(PLAN):
+        raise RuntimeError("Original attempt was not started under the current frozen plan.")
+
+    rerun_dir = stage_a_amendment1_job_dir()
+    if rerun_dir.exists() and any(rerun_dir.iterdir()):
+        raise RuntimeError("AMENDMENT_1 rerun already has artifacts; it may not be repeated.")
+    amendment_path = OUT / "AMENDMENT_1.md"
+    if not amendment_path.is_file():
+        raise RuntimeError("AMENDMENT_1.md must be committed before the rerun.")
+    amendment_commit = subprocess.check_output(
+        ["git", "log", "-1", "--format=%H", "--", str(amendment_path.relative_to(ROOT))],
+        cwd=ROOT, text=True,
+    ).strip()
+    runner_relative = Path(__file__).resolve().relative_to(ROOT)
+    execution_commit = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True,
+    ).strip()
+    if not amendment_commit:
+        raise RuntimeError("Could not verify the committed AMENDMENT_1.md before the rerun.")
+    if subprocess.run(
+        ["git", "diff", "--quiet", "HEAD", "--", str(amendment_path.relative_to(ROOT))], cwd=ROOT
+    ).returncode != 0:
+        raise RuntimeError("AMENDMENT_1.md has uncommitted changes; refusing to train.")
+    if subprocess.run(
+        ["git", "diff", "--quiet", "HEAD", "--", str(runner_relative)], cwd=ROOT
+    ).returncode != 0:
+        raise RuntimeError("The experiment runner has uncommitted changes; refusing to train.")
+    provenance = {
+        "amendment_id": "AMENDMENT_1",
+        "amendment_commit": amendment_commit,
+        "execution_commit": execution_commit,
+        "amendment_sha256": sha256_file(amendment_path),
+        "original_run_path": original_dir.relative_to(OUT).as_posix(),
+        "original_run_config_sha256": sha256_file(original_config_path),
+        "original_run_started_sha256": sha256_file(original_start_path),
+        "original_result_existed_when_amendment_was_decided": False,
+        "decision_followed_visibility_of_partial_stage_a_scores": True,
+        "rerun_configuration_sha256": sha256_bytes(canonical_json(original_config)),
+        "rerun_result_accepted_regardless_of_outcome": True,
+    }
+    write_json_exclusive(rerun_dir / "rerun_provenance_amendment1.json", provenance)
+    try:
+        result = run_cv_job(
+            model_id, candidate_id, list(original_config["changes"]), fold_id, "stage_a",
+            run_dir_override=rerun_dir, artifact_suffix="amendment1",
+            config_override=original_config,
+            start_metadata={
+                "amendment_id": "AMENDMENT_1",
+                "amendment_commit": amendment_commit,
+                "execution_commit": execution_commit,
+                "amendment_sha256": provenance["amendment_sha256"],
+                "supersedes_original_started_incomplete_attempt": original_dir.relative_to(OUT).as_posix(),
+                "original_attempt_result_existed_when_rerun_was_authorized": False,
+            },
+        )
+        print(json.dumps({
+            "event": "amendment1_rerun_complete", "candidate": candidate_id,
+            "model": model_id, "fold": fold_id, "seed": SCREEN_SEED,
+            "score": result["fold_selection_score"], "seconds": result["wall_seconds"],
+        }), flush=True)
+    except Exception as error:
+        print(json.dumps({
+            "event": "amendment1_rerun_failed", "candidate": candidate_id,
+            "model": model_id, "fold": fold_id, "seed": SCREEN_SEED,
+            "error_type": type(error).__name__, "error": str(error),
+        }), flush=True)
 
 
 def run_gate_diagnostics() -> None:
-    if not (OUT / "stage_a_status.json").is_file():
-        raise RuntimeError("Complete Stage A status table is required before gate diagnostics.")
+    status_path = OUT / STAGE_A_STATUS_FILE
+    if not status_path.is_file() or not json.loads(status_path.read_text(encoding="utf-8")).get("complete"):
+        raise RuntimeError("Complete Stage A status is required before gate diagnostics.")
     candidates = [
         {"id": diagnostic, "changes": [], "gate_diagnostic": diagnostic}
         for diagnostic in GATE_DIAGNOSTICS
@@ -1034,7 +1222,7 @@ def stage_b_candidate(chosen: list[dict], n: int) -> dict:
 
 
 def create_stage_b_map() -> dict:
-    path = OUT / "STAGE_A_SCREENING.csv"
+    path = OUT / STAGE_A_SCREENING_FILE
     if not path.is_file():
         raise RuntimeError("Stage A screening CSV is required before deriving Stage B combinations.")
     import io
@@ -1058,6 +1246,9 @@ def create_stage_b_map() -> dict:
 
 
 def run_stage_b() -> None:
+    gate_status_path = OUT / "gate_diagnostics_status.json"
+    if not gate_status_path.is_file() or not json.loads(gate_status_path.read_text(encoding="utf-8")).get("complete"):
+        raise RuntimeError("Complete gate diagnostics are required before Stage B.")
     recipe_map_path = OUT / "STAGE_B_RECIPE_MAP.json"
     recipe_map = create_stage_b_map()
     # created_utc is historical metadata; retain an existing frozen map unchanged.
@@ -1136,11 +1327,11 @@ def selection_record(candidate: dict, model_id: str, score: float,
 
 
 def select_recipes() -> dict:
-    stage_a_path = OUT / "STAGE_A_SCREENING.csv"
+    stage_a_path = OUT / STAGE_A_SCREENING_FILE
     stage_b_path = OUT / "STAGE_B_SCREENING.csv"
     if not stage_a_path.is_file() or not stage_b_path.is_file():
         raise RuntimeError("Complete Stage A and Stage B screening outputs are required for selection.")
-    if not json.loads((OUT / "stage_a_status.json").read_text(encoding="utf-8"))["complete"]:
+    if not json.loads((OUT / STAGE_A_STATUS_FILE).read_text(encoding="utf-8"))["complete"]:
         raise RuntimeError("Stage A has missing/failed jobs; no recipe selection is allowed.")
     if not json.loads((OUT / "stage_b_status.json").read_text(encoding="utf-8"))["complete"]:
         raise RuntimeError("Stage B has missing/failed jobs; no recipe selection is allowed.")
@@ -1711,7 +1902,7 @@ def load_test_artifacts(lock: dict) -> dict:
 def build_screening_summary() -> list[dict]:
     rows = []
     for phase, filename, candidates_by_model in (
-        ("stage_a", "STAGE_A_SCREENING.csv", {model_id: STAGE_A for model_id in MODEL_IDS}),
+        ("stage_a", STAGE_A_SCREENING_FILE, {model_id: STAGE_A for model_id in MODEL_IDS}),
         ("stage_b", "STAGE_B_SCREENING.csv", json.loads((OUT / "STAGE_B_RECIPE_MAP.json").read_text(encoding="utf-8"))["model_candidates"]),
     ):
         path = OUT / filename
@@ -1766,19 +1957,63 @@ def finalize_results() -> None:
     seed_rows = loaded["seed_rows"]
     predictions = loaded["predictions"]
     targets = loaded["targets"]
+    selection = json.loads((OUT / "VALIDATION_RECIPE_SELECTION.json").read_text(encoding="utf-8"))
+    selected_recipes = selected_recipes_by_model(selection)
+    with (OUT / "FINAL_DEVELOPMENT_RUNS.csv").open(newline="", encoding="utf-8") as handle:
+        development_seed_rows = list(csv.DictReader(handle))
+
+    def rate_values(rows: list[dict], key: str) -> np.ndarray:
+        return np.asarray([
+            float(row[key]) for row in rows if row.get(key) not in (None, "", "None")
+        ], dtype=np.float64)
+
+    def rate_summary(rows: list[dict], key: str) -> tuple[float | None, float | None]:
+        values = rate_values(rows, key)
+        if values.size == 0:
+            return None, None
+        return float(values.mean()), float(values.std(ddof=1)) if values.size > 1 else 0.0
+
+    def context_gate_closed(model_id: str, rows: list[dict]) -> bool | None:
+        if model_id in ("pace_no_satie", "pace_satie"):
+            values = rate_values(rows, "sage_admission_rate")
+            return bool(np.all(values == 0.0)) if values.size else None
+        if model_id in ("pace_route", "pace_route_satie"):
+            identity = rate_values(rows, "route_identity_rate")
+            additive = rate_values(rows, "route_additive_rate")
+            cross_attention = rate_values(rows, "route_cross_attention_rate")
+            if not (identity.size and additive.size and cross_attention.size):
+                return None
+            return bool(np.all(identity == 1.0) and np.all(additive == 0.0)
+                        and np.all(cross_attention == 0.0))
+        return None
 
     write_csv_or_verify(OUT / "TEST_SEED_METRICS.csv", seed_rows, list(seed_rows[0]))
     summary_rows = []
     for model_id in MODEL_IDS:
         values = [row for row in seed_rows if row["model_id"] == model_id]
+        development_values = [row for row in development_seed_rows if row["model_id"] == model_id]
         row = {
             "model_id": model_id, "model_label": MODEL_LABELS[model_id], "n_seeds": len(values),
+            "recipe_id": selected_recipes[model_id]["candidate_id"],
         }
         for metric in METRICS:
             array = np.asarray([r[metric] for r in values], dtype=np.float64)
             row[f"{metric}_mean"] = float(array.mean())
             row[f"{metric}_sd"] = float(array.std(ddof=1))
             row[f"{metric}_mean_sd"] = f"{array.mean():.6f} ± {array.std(ddof=1):.6f}"
+        for rate_key in ("sage_admission_rate", "route_identity_rate", "route_additive_rate",
+                         "route_cross_attention_rate"):
+            dev_mean, dev_sd = rate_summary(development_values, rate_key)
+            test_mean, test_sd = rate_summary(values, rate_key)
+            row[f"{rate_key}_development_mean"] = dev_mean
+            row[f"{rate_key}_development_sd"] = dev_sd
+            row[f"{rate_key}_test_mean"] = test_mean
+            row[f"{rate_key}_test_sd"] = test_sd
+        row["context_gate_closed_development"] = context_gate_closed(model_id, development_values)
+        row["context_gate_closed_test"] = context_gate_closed(model_id, values)
+        row["context_gate_closed_rule"] = (
+            "SAGE is closed when every seed has 0 admission; ROUTE is context-closed when every seed has identity=1 and additive=cross-attention=0; MTN has no gate."
+        )
         summary_rows.append(row)
     historical_path = ROOT / "results_paper" / "PACE_NET_ACCURACY_v1" / "test_model_summary.csv"
     with historical_path.open(newline="", encoding="utf-8") as handle:
@@ -1868,7 +2103,7 @@ def finalize_results() -> None:
     screening_rows = build_screening_summary()
     write_csv_or_verify(OUT / "SCREENING_SUMMARY.csv", screening_rows, list(screening_rows[0]))
     runtime_by_phase = {}
-    for phase, filename in (("stage_a", "STAGE_A_SCREENING.csv"),
+    for phase, filename in (("stage_a", STAGE_A_SCREENING_FILE),
                             ("gate_diagnostics", "GATE_DIAGNOSTICS.csv"),
                             ("stage_b", "STAGE_B_SCREENING.csv")):
         with (OUT / filename).open(newline="", encoding="utf-8") as handle:
@@ -1904,11 +2139,11 @@ def finalize_results() -> None:
         f"Protocol: five grouped development folds plus the pre-existing 41-window validation split. Final test video: `{lock['test_video']}` (217 windows).",
         "The test video had already been evaluated in PACE_NET_ACCURACY_v1; this is repeated evaluation, not an untouched independent test.",
         "All recipe choices were made using development results only. No official-test set was loaded.", "",
+        "Amendment 1 authorized one rerun of the sole started-incomplete Stage A fold after partial Stage A scores were visible and before the rerun result existed. The original attempt remains preserved; no other run was repeated.", "",
         "## Validation-selected recipes", "",
         "| Model family | Selected recipe | Changes | Selection score | Mean fold MSE | Mean 41-window validation MSE |",
         "|---|---|---|---:|---:|---:|",
     ]
-    selection = json.loads((OUT / "VALIDATION_RECIPE_SELECTION.json").read_text(encoding="utf-8"))
     for model_id in MODEL_IDS:
         selected = selection["selected_recipes"][model_id]
         report_lines.append(
@@ -1942,6 +2177,31 @@ def finalize_results() -> None:
             f"{row['route_cross_attention_rate'] if row['route_cross_attention_rate'] is not None else 'NA'} |"
         )
     report_lines += [
+        "", "## Final recipe gate and routing status", "",
+        "Development rates are measured on the existing 41-window validation split for the ten final trained seeds. Test rates come from the single locked inference pass per seed. Values are mean ± sample SD across seeds. SAGE is closed only when every seed has 0% admission. ROUTE is context-closed only when every seed uses identity for 100% of decisions and additive/cross-attention for 0%. MTN has no context gate.",
+        "| Model | Final recipe | SAGE admission, development | SAGE admission, test | ROUTE identity/additive/cross, development | ROUTE identity/additive/cross, test | Context gate closed on development? | Context gate closed on test? |",
+        "|---|---|---:|---:|---:|---:|---|---|",
+    ]
+    def report_rate(row: dict, key: str, split: str) -> str:
+        mean = row.get(f"{key}_{split}_mean")
+        sd = row.get(f"{key}_{split}_sd")
+        return "N/A" if mean is None else f"{mean:.4f} ± {sd:.4f}"
+
+    def report_route_rates(row: dict, split: str) -> str:
+        values = [report_rate(row, f"route_{name}_rate", split)
+                  for name in ("identity", "additive", "cross_attention")]
+        return "N/A" if values[0] == "N/A" else "; ".join(values)
+
+    for row in summary_rows:
+        report_lines.append(
+            f"| {row['model_label']} | {row['recipe_id']} | "
+            f"{report_rate(row, 'sage_admission_rate', 'development')} | "
+            f"{report_rate(row, 'sage_admission_rate', 'test')} | "
+            f"{report_route_rates(row, 'development')} | {report_route_rates(row, 'test')} | "
+            f"{row['context_gate_closed_development'] if row['context_gate_closed_development'] is not None else 'N/A'} | "
+            f"{row['context_gate_closed_test'] if row['context_gate_closed_test'] is not None else 'N/A'} |"
+        )
+    report_lines += [
         "", "## Paired seed comparisons", "",
         "Difference is left minus right; negative values favor the named PACE model. Intervals are paired-t 95% CIs (9 df). Holm adjustment applies to the two primary MSE p-values only; C-MSE and CF-MSE p-values are descriptive and unadjusted.",
         "| Hypothesis | Metric | Mean difference | SD | 95% CI | Raw p | Holm p (primary MSE) |",
@@ -1972,13 +2232,19 @@ def finalize_results() -> None:
         "PACE-Net trails MTN on mean test MSE." if pace["mse_mean"] > mtn["mse_mean"] else
         "PACE-Net matches MTN on mean test MSE."
     )
+    if pace["context_gate_closed_development"] and pace["context_gate_closed_test"]:
+        conclusion += " The selected PACE-Net recipe's SAGE context gate is closed on both development and test data; no gain is attributed to context."
+    elif pace["context_gate_closed_development"]:
+        conclusion += " The selected PACE-Net recipe's SAGE context gate is closed on development validation data; no gain is attributed to context learned from that gate."
+    elif pace["context_gate_closed_test"]:
+        conclusion += " The selected PACE-Net recipe's SAGE context gate is closed on test data; no test gain is attributed to context."
     report_lines += [
         "", "## Scientific conclusion and limitations", "", conclusion,
         "The conclusion describes this single repeated GP6 video evaluation; seed variability does not create independent test scenes. The validation set has 41 windows, and the registered CV uses 62 track groups in five folds. The fixed Stage A/Stage B screening uses one seed and a 35-epoch cap; final recipes are then trained with ten seeds and up to 50 epochs. These constraints limit generalization and search resolution.",
         "Training changes preserve the model architecture and input/anchor setup. Results do not establish causal benefit across cameras, scenes, or datasets. No post-test changes were made.",
         f"Recorded serial job time was {runtime_payload['sum_training_job_wall_seconds'] / 3600.0:.2f} training-job wall hours and {runtime_payload['test_inference_wall_hours']:.2f} hours for the 50 one-pass test inferences; this sum excludes process startup and report generation.",
         "", "## Artifact index", "",
-        "`STAGE_A_SCREENING.csv` and `STAGE_B_SCREENING.csv` contain the complete fold-level screening record. `GATE_DIAGNOSTICS.csv` records the PACE-only mechanism runs and was excluded from selection. `SCREENING_SUMMARY.csv`, `TEST_SEED_METRICS.csv`, `PAIRED_SEED_COMPARISONS.csv`, `PER_WINDOW_WIN_RATES.csv`, `PER_VIDEO_SEED_METRICS.csv`, and `TEST_GATE_RATES_BY_RUN.csv` contain derived summaries.",
+        f"`{STAGE_A_SCREENING_FILE}` and `STAGE_B_SCREENING.csv` contain the complete fold-level screening record. `GATE_DIAGNOSTICS.csv` records the PACE-only mechanism runs and was excluded from selection. `SCREENING_SUMMARY.csv`, `TEST_SEED_METRICS.csv`, `PAIRED_SEED_COMPARISONS.csv`, `PER_WINDOW_WIN_RATES.csv`, `PER_VIDEO_SEED_METRICS.csv`, and `TEST_GATE_RATES_BY_RUN.csv` contain derived summaries.",
     ]
     report_path = OUT / "FINAL_REPORT.md"
     report_payload = ("\n".join(report_lines) + "\n").encode("utf-8")
@@ -1990,8 +2256,9 @@ def finalize_results() -> None:
     complete = {
         "plan_sha256": sha256_file(PLAN),
         "evaluation_lock_sha256": sha256_file(OUT / "EVALUATION_LOCK.json"),
-        "test_inference_passes": 50, "training_run_ceiling": 455,
-        "stage_a_training_jobs": json.loads((OUT / "stage_a_status.json").read_text(encoding="utf-8"))["counts"]["completed"],
+        "test_inference_passes": 50, "registered_training_run_ceiling": 455,
+        "amendment_1_additional_execution": 1, "training_run_ceiling": 456,
+        "stage_a_training_jobs": json.loads((OUT / STAGE_A_STATUS_FILE).read_text(encoding="utf-8"))["counts"]["completed"],
         "gate_training_jobs": json.loads((OUT / "gate_diagnostics_status.json").read_text(encoding="utf-8"))["counts"]["completed"],
         "stage_b_training_jobs": json.loads((OUT / "stage_b_status.json").read_text(encoding="utf-8"))["counts"]["completed"],
         "final_training_jobs": json.loads((OUT / "final_training_status.json").read_text(encoding="utf-8"))["completed_jobs"],
@@ -2002,7 +2269,9 @@ def finalize_results() -> None:
     write_json_or_verify(OUT / "completion_status.json", complete)
     manifest_paths = [
         OUT / name for name in (
-            "PLAN.md", "PREFLIGHT.json", "PREFLIGHT_v2.json", "fold_assignment.json", "STAGE_A_SCREENING.csv",
+            "PLAN.md", "AMENDMENT_1.md", "PREFLIGHT.json", "PREFLIGHT_v2.json", "fold_assignment.json",
+            "STAGE_A_SCREENING_v2.csv", "stage_a_status_v2.json", "STAGE_A_CLOSEOUT_v1.md",
+            "STAGE_A_ARTIFACT_HASHES_v2.csv", "STAGE_A_ARTIFACT_HASHES_v3.csv",
             "GATE_DIAGNOSTICS.csv", "STAGE_B_RECIPE_MAP.json", "STAGE_B_SCREENING.csv",
             "VALIDATION_RECIPE_SELECTION.json", "FINAL_DEVELOPMENT_RUNS.csv", "EVALUATION_LOCK.json",
             "TEST_SEED_METRICS.csv", "TEST_MODEL_SUMMARY.csv", "PAIRED_SEED_COMPARISONS.csv",
@@ -2011,6 +2280,7 @@ def finalize_results() -> None:
             "ACTUAL_RUNTIME.json", "test_evaluation_started.json",
         ) if (OUT / name).is_file()
     ]
+    manifest_paths.extend((OUT / STAGE_A_SCREENING_FILE, OUT / STAGE_A_STATUS_FILE))
     for record in lock["selected_checkpoints"]:
         model_id, seed, recipe_id = record["model_id"], record["seed"], record["recipe_id"]
         manifest_paths.append(final_job_dir(model_id, recipe_id, seed) / "best_model.pt")
@@ -2024,15 +2294,20 @@ def finalize_results() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=(
-        "preflight", "stage-a", "gate-diagnostics", "stage-b", "select",
+        "preflight", "amendment1-rerun-missing-stage-a", "stage-a-amendment1-closeout",
+        "stage-a", "gate-diagnostics", "stage-b", "select",
         "final-train", "lock", "evaluate-test", "finalize",
     ))
     args = parser.parse_args()
     torch.set_num_threads(N_THREADS)
     if args.action == "preflight":
         print(json.dumps(preflight(), indent=2))
+    elif args.action == "amendment1-rerun-missing-stage-a":
+        run_amendment1_missing_stage_a()
     elif args.action == "stage-a":
         run_stage_a()
+    elif args.action == "stage-a-amendment1-closeout":
+        close_stage_a_amendment1()
     elif args.action == "gate-diagnostics":
         run_gate_diagnostics()
     elif args.action == "stage-b":
