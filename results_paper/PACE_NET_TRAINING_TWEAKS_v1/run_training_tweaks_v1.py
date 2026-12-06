@@ -1246,9 +1246,20 @@ def create_stage_b_map() -> dict:
 
 
 def run_stage_b() -> None:
-    gate_status_path = OUT / "gate_diagnostics_status.json"
-    if not gate_status_path.is_file() or not json.loads(gate_status_path.read_text(encoding="utf-8")).get("complete"):
-        raise RuntimeError("Complete gate diagnostics are required before Stage B.")
+    # Gate diagnostics are explicitly separate from primary recipe selection.
+    # The frozen plan says failed diagnostic runs are preserved, not replaced;
+    # Stage B therefore requires a fully terminal grid, not 30 successful jobs.
+    gate_status_path = OUT / "gate_diagnostics_status_v2.json"
+    if not gate_status_path.is_file():
+        raise RuntimeError("Versioned terminal gate-diagnostic closeout is required before Stage B.")
+    gate_status = json.loads(gate_status_path.read_text(encoding="utf-8"))
+    if (gate_status.get("plan_sha256") != sha256_file(PLAN)
+            or not gate_status.get("terminal")
+            or gate_status.get("selection_eligible") is not False
+            or sum(gate_status.get("counts", {}).get(key, 0)
+                   for key in ("completed", "failed")) != gate_status.get("expected_jobs")
+            or gate_status.get("source_csv_sha256") != sha256_file(OUT / "GATE_DIAGNOSTICS.csv")):
+        raise RuntimeError("Gate diagnostics are not a verified terminal, non-selection grid; preserving Stage B state.")
     recipe_map_path = OUT / "STAGE_B_RECIPE_MAP.json"
     recipe_map = create_stage_b_map()
     # created_utc is historical metadata; retain an existing frozen map unchanged.
@@ -2150,6 +2161,16 @@ def finalize_results() -> None:
             f"| {MODEL_LABELS[model_id]} | {selected['candidate_id']} | {', '.join(selected.get('changes', [])) or 'baseline'} | "
             f"{selected['selection_score']:.6f} | {selected['mean_fold_heldout_mse']:.6f} | {selected['mean_existing_validation_mse']:.6f} |"
         )
+    gate_closeout = json.loads((OUT / "gate_diagnostics_status_v2.json").read_text(encoding="utf-8"))
+    gate_counts = gate_closeout["counts"]
+    report_lines += [
+        "", "## Separate gate diagnostics (excluded from recipe selection)", "",
+        f"The registered gate grid reached a terminal state: {gate_counts['completed']}/{gate_closeout['expected_jobs']} completed, "
+        f"{gate_counts['failed']} failed, {gate_counts['started_incomplete']} started-incomplete, and {gate_counts['not_started']} not started. "
+        "Failures were preserved without replacement under the fixed execution budget. Gate-only results did not enter Stage A/Stage B rankings or recipe selection.",
+        f"The {gate_closeout['failure_scope']} failed with {gate_closeout['failure_type']}: `{gate_closeout['failure_message']}`. "
+        f"Cause: {gate_closeout['failure_cause']}.",
+    ]
     report_lines += [
         "", "## Final test metrics", "",
         "Values are mean ± sample SD over ten seeds. Percent change versus Accuracy v1 is positive when the current error is lower; the last column compares current MSE with the new MTN mean.",
@@ -2259,7 +2280,10 @@ def finalize_results() -> None:
         "test_inference_passes": 50, "registered_training_run_ceiling": 455,
         "amendment_1_additional_execution": 1, "training_run_ceiling": 456,
         "stage_a_training_jobs": json.loads((OUT / STAGE_A_STATUS_FILE).read_text(encoding="utf-8"))["counts"]["completed"],
-        "gate_training_jobs": json.loads((OUT / "gate_diagnostics_status.json").read_text(encoding="utf-8"))["counts"]["completed"],
+        "gate_training_jobs": gate_counts["completed"],
+        "gate_failed_jobs": gate_counts["failed"],
+        "gate_diagnostics_terminal": gate_closeout["terminal"],
+        "gate_diagnostics_complete": gate_closeout["complete"],
         "stage_b_training_jobs": json.loads((OUT / "stage_b_status.json").read_text(encoding="utf-8"))["counts"]["completed"],
         "final_training_jobs": json.loads((OUT / "final_training_status.json").read_text(encoding="utf-8"))["completed_jobs"],
         "test_video": lock["test_video"], "test_windows": lock["test_windows"],
@@ -2273,6 +2297,7 @@ def finalize_results() -> None:
             "STAGE_A_SCREENING_v2.csv", "stage_a_status_v2.json", "STAGE_A_CLOSEOUT_v1.md",
             "STAGE_A_ARTIFACT_HASHES_v2.csv", "STAGE_A_ARTIFACT_HASHES_v3.csv",
             "GATE_DIAGNOSTICS.csv", "STAGE_B_RECIPE_MAP.json", "STAGE_B_SCREENING.csv",
+            "gate_diagnostics_status_v2.json", "GATE_DIAGNOSTICS_CLOSEOUT_v1.md",
             "VALIDATION_RECIPE_SELECTION.json", "FINAL_DEVELOPMENT_RUNS.csv", "EVALUATION_LOCK.json",
             "TEST_SEED_METRICS.csv", "TEST_MODEL_SUMMARY.csv", "PAIRED_SEED_COMPARISONS.csv",
             "PER_WINDOW_WIN_RATES.csv", "PER_VIDEO_SEED_METRICS.csv", "TEST_GATE_RATES_BY_RUN.csv",

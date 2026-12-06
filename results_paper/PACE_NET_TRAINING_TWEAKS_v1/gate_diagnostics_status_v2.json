@@ -1,0 +1,27 @@
+{
+  "schema_version": 2,
+  "plan_sha256": "c8388a19f581e31524f28b8859f353b3765f6d317615f256f11a7aefd92e72db",
+  "source_csv": "GATE_DIAGNOSTICS.csv",
+  "source_csv_sha256": "89624ebbf7f5a60f49a042e56ef0cd5977fe6983bc95d17c561b1b1770fdf784",
+  "source_status": "gate_diagnostics_status.json",
+  "source_status_sha256": "f2497825bc25e3e8d024b28b78e59771d99886b4bc05711d39bb0bb5475c41fc",
+  "expected_jobs": 30,
+  "counts": {
+    "completed": 20,
+    "failed": 10,
+    "started_incomplete": 0,
+    "not_started": 0
+  },
+  "complete": false,
+  "terminal": true,
+  "selection_eligible": false,
+  "replacement_runs": 0,
+  "failure_type": "TypeError",
+  "failure_message": "'float' object is not callable",
+  "failure_scope": "all ten GATE-TAU folds across pace_no_satie and pace_satie",
+  "failure_cause": "make_gate_temperature(temperature_state) returned a scalar float, while install_sage_gate_override called temperature() on the training forward; the float was therefore not callable.",
+  "failure_effect": "The affected runs failed on their first training forward before an optimizer update. Their directories contain only run_config.json, run_started.json, and run_failed.json; no epoch history, checkpoint, or result was written.",
+  "all_failure_markers_test_role_deserialized": false,
+  "stage_b_allowed": true,
+  "stage_b_basis": "The frozen plan requires failed gate diagnostics to be preserved and reported without replacement; gate diagnostics are explicitly excluded from recipe selection. Stage B recipe mapping remains derived only from the completed Stage A table."
+}
